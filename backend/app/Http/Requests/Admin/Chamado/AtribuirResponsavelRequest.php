@@ -17,9 +17,9 @@ class AtribuirResponsavelRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // O responsável precisa ser um usuário ADMIN ativo (não excluído). Antes aceitava
-            // qualquer usuário, inclusive de clientes — que passariam a receber notificações
-            // com número e assunto de chamados de outros clientes.
+            // O responsável precisa ser um usuário ADMIN ativo (não excluído): um usuário de
+            // cliente passaria a receber notificações com número e assunto de chamados de outros
+            // clientes.
             'responsavel_id' => [
                 'nullable',
                 'uuid',

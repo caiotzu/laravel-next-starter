@@ -2,7 +2,7 @@ import { CABECALHOS_ARQUIVO_ENVIADO } from "@/lib/security/csp";
 
 /**
  * Proxy dos arquivos públicos do backend (`/storage/...`: avatares e imagens de banner),
- * usado por `app/storage/[...caminho]/route.ts` (SEC-008 / F-09).
+ * usado por `app/storage/[...caminho]/route.ts`.
  *
  * Substitui o rewrite do `next.config.ts`, que (a) entregava os arquivos enviados por usuários
  * SEM nenhum cabeçalho de segurança (o `headers()` do Next não vale para rewrites externos) e

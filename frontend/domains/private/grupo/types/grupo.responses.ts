@@ -3,7 +3,6 @@ import { LaravelApiResponse, LaravelResourcePagination } from "@/types/laravel";
 import { PermissaoDataResponse } from "../../permissao/types/permissao.responses";
 import { UsuarioDataResponse } from "../../usuario/types/usuario.responses";
 
-// retono com todos os relacionamentos
 export interface GrupoDataResponse {
   id: string;
   versao?: number;

@@ -31,13 +31,10 @@ export function Pagination({
 
       {/* Mobile: resumo em cima e controles embaixo, centralizados; a partir de sm: lado a lado */}
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-        {/* ESQUERDA */}
         <div className="text-center text-sm text-muted-foreground sm:text-left">
           Mostrando <strong>{from}</strong>–<strong>{to}</strong> de{" "}
           <strong>{total}</strong> resultados
         </div>
-
-        {/* DIREITA */}
         <div className="flex max-w-full flex-wrap items-center justify-center gap-1 sm:gap-2">
           <Button
             variant="outline"

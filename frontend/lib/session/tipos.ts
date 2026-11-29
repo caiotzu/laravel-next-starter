@@ -1,5 +1,5 @@
 /**
- * Sessão do BFF (SEC-009).
+ * Sessão do BFF.
  *
  * O JWT de acesso à API Laravel NUNCA vai para o navegador: ele fica no servidor (Redis), associado
  * a um identificador de sessão aleatório e opaco (`sid`). O navegador só guarda o cookie com o `sid`.

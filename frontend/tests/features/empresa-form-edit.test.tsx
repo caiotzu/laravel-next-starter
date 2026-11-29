@@ -1,5 +1,5 @@
 /**
- * TEST-005: EmpresaFormEdit (Admin e Private). Dados vindos da empresa, abas, validação do Zod,
+ * EmpresaFormEdit (Admin e Private). Dados vindos da empresa, abas, validação do Zod,
  * regra do status (empresa "pendente" não tem o status editado), permissão e erros do backend.
  * As abas de Endereços e Contatos têm testes próprios e aqui viram duplos simples.
  */

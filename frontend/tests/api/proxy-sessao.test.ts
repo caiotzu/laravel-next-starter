@@ -1,5 +1,5 @@
 /**
- * SEC-009: o proxy autenticado (/api/proxy/{admin,private}) resolve o JWT pela SESSÃO no servidor.
+ * o proxy autenticado (/api/proxy/{admin,private}) resolve o JWT pela SESSÃO no servidor.
  * Sem sessão válida nada é encaminhado; o navegador nunca escolhe o token, o destino nem o contexto.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

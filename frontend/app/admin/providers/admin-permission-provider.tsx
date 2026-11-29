@@ -20,17 +20,15 @@ const PermissionContext = createContext<PermissionContextType>({
 })
 
 /**
- * Mesmo problema e mesma correção do PrivatePermissionProvider (ver
- * app/(private)/providers/private-permission-provider.tsx): o layout do
- * Admin é compartilhado por TODAS as rotas do grupo, inclusive as públicas
- * (`/admin`, `/admin/esqueceu-senha`, `/admin/primeiro-acesso`,
+ * O layout do Admin é compartilhado por TODAS as rotas do grupo, inclusive as
+ * públicas (`/admin`, `/admin/esqueceu-senha`, `/admin/primeiro-acesso`,
  * `/admin/redefinir-senha`) — que não exigem sessão Admin. Chamar
- * `/admin/me` incondicionalmente nessas rotas sempre retorna 401, e
- * proxyAdminRequest redireciona para "/admin" (ver lib/proxy-admin.ts),
- * derrubando o usuário de `/admin/primeiro-acesso?token=...` de volta para
- * o login antes dele conseguir definir a senha.
+ * `/admin/me` nessas rotas sempre retornaria 401, e proxyAdminRequest
+ * redirecionaria para "/admin" (ver lib/proxy-admin.ts), derrubando o usuário
+ * de `/admin/primeiro-acesso?token=...` de volta para o login antes dele
+ * conseguir definir a senha. Por isso só chama `/admin/me` quando a rota exige sessão.
  *
- * Reaproveita a mesma lista de rotas do proxy.ts (routes/routes.ts; antigo middleware.ts)
+ * Reaproveita a mesma lista de rotas do proxy.ts (routes/routes.ts)
  * para decidir se a rota atual realmente exige permissões.
  */
 function exigePermissoesAdmin(pathname: string): boolean {

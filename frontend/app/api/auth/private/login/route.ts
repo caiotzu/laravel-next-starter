@@ -18,7 +18,6 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    // Captura headers originais do navegador
     const userAgent = req.headers.get("user-agent") || "";
     const { forwardedFor, realIp } = ipsEncaminhados(req); // IP validado (lib/client-ip.ts)
 
@@ -37,7 +36,6 @@ export async function POST(req: Request) {
       }
     );
 
-    // Se for erro (400+), repassa o erro exatamente como veio
     if (response.status >= 400) {
       return NextResponse.json(
         response.data,
@@ -46,11 +44,11 @@ export async function POST(req: Request) {
     }
 
     // O JWT fica SÓ no servidor (Redis): o navegador recebe os demais campos e um cookie de
-    // sessão opaco, nunca o token (SEC-009).
+    // sessão opaco, nunca o token.
     const { token, dadosPublicos } = separarTokenDeSessao(response.data.data);
 
     // No login com 2FA a resposta traz apenas `temp_token` (sem `token`): nesse caso nenhuma
-    // sessão é criada nem tocada (antes o cookie era gravado vazio, apagando uma sessão válida).
+    // sessão é criada nem tocada (gravar um cookie vazio apagaria uma sessão válida).
     if (token) {
       await iniciarSessao("private", token);
     }

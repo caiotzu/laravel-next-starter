@@ -63,8 +63,6 @@ class UsuarioSessaoService {
             !$sessao->ultimo_acesso_em ||
             $sessao->ultimo_acesso_em->diffInMinutes(now()) > $tempoInatividade
         ) {
-
-            // Encerra a sessão automaticamente
             $sessao->update([
                 'ativo' => false,
                 'logout_em' => now(),

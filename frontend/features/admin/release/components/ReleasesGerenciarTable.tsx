@@ -138,7 +138,6 @@ export function ReleasesGerenciarTable({
                     </DropdownMenuTrigger>
 
                     <DropdownMenuContent align="end">
-                      {/* Visualizar */}
                       <DropdownMenuItem asChild>
                         <Link
                           href={`/admin/releases/${release.id}`}
@@ -148,8 +147,6 @@ export function ReleasesGerenciarTable({
                           Visualizar
                         </Link>
                       </DropdownMenuItem>
-
-                      {/* Editar */}
                       <AdminPermissionGuard permission="admin.release.editar">
                         <DropdownMenuItem asChild>
                           <Link
@@ -161,8 +158,6 @@ export function ReleasesGerenciarTable({
                           </Link>
                         </DropdownMenuItem>
                       </AdminPermissionGuard>
-
-                      {/* Publicar */}
                       {release.status === "draft" && (
                         <AdminPermissionGuard permission="admin.release.publicar">
                           <DropdownMenuItem

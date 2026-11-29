@@ -3,10 +3,10 @@
 /**
  * Avaliação de segurança (ver docs/seguranca.md): testes dos achados corrigidos no backend.
  *
- *  - F-05  `/lookup/administradores` não pode enumerar a equipe interna;
- *  - F-08  exceções de biblioteca não vazam a mensagem original em produção;
- *  - F-12  upload em base64: o tamanho do TEXTO é recusado antes de decodificar;
- *  - SEC-012  limite de tentativas do 2FA por USUÁRIO (e teto generoso por IP), para que os
+ *  - `/lookup/administradores` não pode enumerar a equipe interna;
+ *  - exceções de biblioteca não vazam a mensagem original em produção;
+ *  - upload em base64: o tamanho do TEXTO é recusado antes de decodificar;
+ *  - limite de tentativas do 2FA por USUÁRIO (e teto generoso por IP), para que os
  *             colegas de um mesmo escritório (mesmo IP público) não se bloqueiem;
  *  - ESCRITÓRIO  login e 2FA não dividem mais o limitador `api-publica` (10 req/min por IP):
  *             vários usuários atrás do mesmo IP entram juntos; falhas de login por IP continuam
@@ -78,7 +78,7 @@ function aval26Token(Usuario $usuario): string
 }
 
 // -------------------------------------------------------------------------------------------
-// F-05 — /lookup/administradores
+// /lookup/administradores
 // -------------------------------------------------------------------------------------------
 
 function aval26CenarioLookup(): array
@@ -94,7 +94,7 @@ function aval26CenarioLookup(): array
     return $c;
 }
 
-test('F-05: cliente SEM a permissão de conceder suporte não consulta administradores (403)', function () {
+test('cliente SEM a permissão de conceder suporte não consulta administradores (403)', function () {
     $c = aval26CenarioLookup();
 
     $this->withHeader('Authorization', 'Bearer ' . aval26Token($c['cliente']))
@@ -102,11 +102,11 @@ test('F-05: cliente SEM a permissão de conceder suporte não consulta administr
         ->assertStatus(403);
 });
 
-test('F-05: sem token continua 401', function () {
+test('sem token continua 401', function () {
     $this->getJson('/api/lookup/administradores?busca=administrador')->assertStatus(401);
 });
 
-test('F-05: cliente com a permissão vê a lista de administradores SEM digitar nada, com o e-mail mascarado', function () {
+test('cliente com a permissão vê a lista de administradores SEM digitar nada, com o e-mail mascarado', function () {
     $c = aval26CenarioLookup();
     aval26Permissao($c['grupoPrivate'], 'private.acesso_suporte.conceder');
     $token = aval26Token($c['cliente']);
@@ -122,7 +122,7 @@ test('F-05: cliente com a permissão vê a lista de administradores SEM digitar 
     }
 });
 
-test('F-05: cliente com a permissão busca o administrador por parte do nome, com o e-mail MASCARADO', function () {
+test('cliente com a permissão busca o administrador por parte do nome, com o e-mail MASCARADO', function () {
     $c = aval26CenarioLookup();
     aval26Permissao($c['grupoPrivate'], 'private.acesso_suporte.conceder');
 
@@ -137,7 +137,7 @@ test('F-05: cliente com a permissão busca o administrador por parte do nome, co
     expect($resposta->getContent())->not->toContain('administrador.silva@exemplo.com');
 });
 
-test('F-05: os curingas % e _ da busca são texto (não listam todos os administradores)', function () {
+test('os curingas % e _ da busca são texto (não listam todos os administradores)', function () {
     $c = aval26CenarioLookup();
     aval26Permissao($c['grupoPrivate'], 'private.acesso_suporte.conceder');
     $token = aval26Token($c['cliente']);
@@ -150,7 +150,7 @@ test('F-05: os curingas % e _ da busca são texto (não listam todos os administ
     }
 });
 
-test('F-05: o Admin continua listando sem busca e vê o e-mail completo', function () {
+test('o Admin continua listando sem busca e vê o e-mail completo', function () {
     $c = aval26CenarioLookup();
 
     $resposta = $this->withHeader('Authorization', 'Bearer ' . aval26Token($c['admin']))
@@ -160,7 +160,7 @@ test('F-05: o Admin continua listando sem busca e vê o e-mail completo', functi
     expect($resposta->json('data.0.email'))->toBe('administrador.silva@exemplo.com');
 });
 
-test('F-05: o Admin também não consegue usar curinga para listar tudo', function () {
+test('o Admin também não consegue usar curinga para listar tudo', function () {
     $c = aval26CenarioLookup();
 
     $this->withHeader('Authorization', 'Bearer ' . aval26Token($c['admin']))
@@ -179,10 +179,10 @@ test('máscara de e-mail: só os 2 primeiros caracteres e o domínio', function 
 });
 
 // -------------------------------------------------------------------------------------------
-// F-08 — mensagens de exceções internas
+// mensagens de exceções internas
 // -------------------------------------------------------------------------------------------
 
-test('F-08: em produção a mensagem de uma RuntimeException NÃO vai ao cliente', function () {
+test('em produção a mensagem de uma RuntimeException NÃO vai ao cliente', function () {
     Route::get('/api/_teste/runtime', fn () => throw new \RuntimeException('Unable to write file at /var/www/storage/app/privado/x.pdf'));
 
     $this->app['env'] = 'production';
@@ -193,7 +193,7 @@ test('F-08: em produção a mensagem de uma RuntimeException NÃO vai ao cliente
     expect($resposta->getContent())->not->toContain('/var/www');
 });
 
-test('F-08: fora de produção a mensagem continua visível (facilita o desenvolvimento)', function () {
+test('fora de produção a mensagem continua visível (facilita o desenvolvimento)', function () {
     Route::get('/api/_teste/runtime', fn () => throw new \RuntimeException('detalhe para o desenvolvedor'));
 
     $resposta = $this->getJson('/api/_teste/runtime')->assertStatus(400);
@@ -201,7 +201,7 @@ test('F-08: fora de produção a mensagem continua visível (facilita o desenvol
     expect($resposta->json('errors.business.0'))->toBe('detalhe para o desenvolvedor');
 });
 
-test('F-08: erro inesperado continua genérico em produção', function () {
+test('erro inesperado continua genérico em produção', function () {
     Route::get('/api/_teste/erro', fn () => throw new \LogicException('segredo interno /etc/passwd'));
 
     $this->app['env'] = 'production';
@@ -211,7 +211,7 @@ test('F-08: erro inesperado continua genérico em produção', function () {
     expect($resposta->getContent())->not->toContain('/etc/passwd');
 });
 
-test('F-08: mensagens de regra de negócio (BusinessException) continuam chegando ao usuário', function () {
+test('mensagens de regra de negócio (BusinessException) continuam chegando ao usuário', function () {
     Route::get('/api/_teste/negocio', fn () => throw new \App\Exceptions\BusinessException('Regra de negócio violada.'));
 
     $this->app['env'] = 'production';
@@ -222,10 +222,10 @@ test('F-08: mensagens de regra de negócio (BusinessException) continuam chegand
 });
 
 // -------------------------------------------------------------------------------------------
-// F-12 — tamanho do texto base64 antes de decodificar
+// tamanho do texto base64 antes de decodificar
 // -------------------------------------------------------------------------------------------
 
-test('F-12: o teto do texto base64 comporta o arquivo no limite (inclusive com quebras de linha) e recusa muito acima', function () {
+test('o teto do texto base64 comporta o arquivo no limite (inclusive com quebras de linha) e recusa muito acima', function () {
     foreach ([2, 5, 10] as $mb) {
         $bytes = $mb * 1024 * 1024;
         $teto = LimiteBase64::maxCaracteres($bytes);
@@ -237,7 +237,7 @@ test('F-12: o teto do texto base64 comporta o arquivo no limite (inclusive com q
 });
 
 foreach ([['admin', '/api/admin/perfil/avatar'], ['private', '/api/perfil/avatar']] as [$audiencia, $url]) {
-    test("F-12: [{$audiencia}] avatar com texto base64 enorme é recusado (422) pela regra de tamanho", function () use ($audiencia, $url) {
+    test("[{$audiencia}] avatar com texto base64 enorme é recusado (422) pela regra de tamanho", function () use ($audiencia, $url) {
         $c = aval26Cenario();
         $usuario = aval26Usuario($audiencia === 'admin' ? $c['grupoAdmin'] : $c['grupoPrivate'], "avatar.{$audiencia}@exemplo.com");
 
@@ -252,7 +252,7 @@ foreach ([['admin', '/api/admin/perfil/avatar'], ['private', '/api/perfil/avatar
 }
 
 // -------------------------------------------------------------------------------------------
-// SEC-012 — limite de tentativas do 2FA por usuário
+// limite de tentativas do 2FA por usuário
 // -------------------------------------------------------------------------------------------
 
 function aval26Usuario2fa(Grupo $grupo, string $email): array
@@ -288,7 +288,7 @@ function aval26CodigoErrado(Google2FA $google2fa, string $segredo): string
 }
 
 foreach ([['admin', '/api/admin'], ['private', '/api']] as [$audiencia, $base]) {
-    test("SEC-012: [{$audiencia}] as falhas de um usuário NÃO bloqueiam o 2FA de um colega no mesmo IP", function () use ($audiencia, $base) {
+    test("[{$audiencia}] as falhas de um usuário NÃO bloqueiam o 2FA de um colega no mesmo IP", function () use ($audiencia, $base) {
         $c = aval26Cenario();
         $grupo = $audiencia === 'admin' ? $c['grupoAdmin'] : $c['grupoPrivate'];
 
@@ -320,7 +320,7 @@ foreach ([['admin', '/api/admin'], ['private', '/api']] as [$audiencia, $base]) 
             ->assertJsonPath('data.token', fn ($t) => ! empty($t));
     });
 
-    test("SEC-012: [{$audiencia}] o sucesso de um colega NÃO zera o contador de quem está sendo atacado", function () use ($audiencia, $base) {
+    test("[{$audiencia}] o sucesso de um colega NÃO zera o contador de quem está sendo atacado", function () use ($audiencia, $base) {
         $c = aval26Cenario();
         $grupo = $audiencia === 'admin' ? $c['grupoAdmin'] : $c['grupoPrivate'];
 
@@ -337,7 +337,7 @@ foreach ([['admin', '/api/admin'], ['private', '/api']] as [$audiencia, $base]) 
             $this->postJson("{$base}/2fa/verificar", ['temp_token' => $token, 'codigo' => $errado])->assertStatus(422);
         }
 
-        // Bia acerta (antes isto zerava o contador do IP e liberava o ataque a Ana)
+        // Bia acerta: isso não pode zerar o contador do IP, senão liberaria o ataque a Ana
         $tokenBia = aval26LoginParaTempToken($this, $base, $bia->email);
         $this->postJson("{$base}/2fa/verificar", ['temp_token' => $tokenBia, 'codigo' => $g2faBia->getCurrentOtp($segredoBia)])->assertOk();
 
@@ -347,7 +347,7 @@ foreach ([['admin', '/api/admin'], ['private', '/api']] as [$audiencia, $base]) 
             ->assertJsonPath('errors.business.0', 'Muitas tentativas de login. Tente novamente em alguns minutos.');
     });
 
-    test("SEC-012: [{$audiencia}] o limite por usuário vale mesmo se o atacante trocar de IP a cada tentativa", function () use ($audiencia, $base) {
+    test("[{$audiencia}] o limite por usuário vale mesmo se o atacante trocar de IP a cada tentativa", function () use ($audiencia, $base) {
         $c = aval26Cenario();
         $grupo = $audiencia === 'admin' ? $c['grupoAdmin'] : $c['grupoPrivate'];
 
@@ -372,7 +372,7 @@ foreach ([['admin', '/api/admin'], ['private', '/api']] as [$audiencia, $base]) 
             ->assertJsonPath('errors.business.0', 'Muitas tentativas de login. Tente novamente em alguns minutos.');
     });
 
-    test("SEC-012: [{$audiencia}] o acerto do PRÓPRIO usuário zera o contador dele", function () use ($audiencia, $base) {
+    test("[{$audiencia}] o acerto do PRÓPRIO usuário zera o contador dele", function () use ($audiencia, $base) {
         $c = aval26Cenario();
         $grupo = $audiencia === 'admin' ? $c['grupoAdmin'] : $c['grupoPrivate'];
 
@@ -394,7 +394,7 @@ foreach ([['admin', '/api/admin'], ['private', '/api']] as [$audiencia, $base]) 
         }
     });
 
-    test("SEC-012: [{$audiencia}] ainda existe um teto generoso por IP contra inundação de tokens inválidos", function () use ($audiencia, $base) {
+    test("[{$audiencia}] ainda existe um teto generoso por IP contra inundação de tokens inválidos", function () use ($audiencia, $base) {
         for ($i = 0; $i < 60; $i++) {
             $this->postJson("{$base}/2fa/verificar", ['temp_token' => '00000000-0000-4000-8000-' . str_pad((string) $i, 12, '0', STR_PAD_LEFT), 'codigo' => '123456'])
                 ->assertStatus(422)
@@ -419,7 +419,7 @@ foreach ([['admin', '/api/admin'], ['private', '/api']] as [$audiencia, $base]) 
         for ($i = 1; $i <= 20; $i++) {
             $usuario = aval26Usuario($grupo, "colega{$i}.{$audiencia}@exemplo.com", "Colega {$i}");
 
-            // (antes: a 11ª requisição do minuto, de qualquer pessoa, recebia 429)
+            // ninguém, entre as 20 pessoas do mesmo IP, pode receber 429 só por volume
             $this->postJson("{$base}/login", ['email' => $usuario->email, 'senha' => 'Senha123@'])
                 ->assertOk()
                 ->assertJsonPath('data.token', fn ($t) => ! empty($t));

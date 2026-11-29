@@ -1,5 +1,5 @@
 /**
- * TEST-005: BannerForm (Admin). O uploader de imagens, o campo de links e o modal de preview
+ * BannerForm (Admin). O uploader de imagens, o campo de links e o modal de preview
  * têm lógica própria e são trocados por duplos simples: o foco aqui é o formulário (validação do
  * Zod, direcionamento, datas, botão Preview e payload).
  */

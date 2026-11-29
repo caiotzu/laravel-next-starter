@@ -57,19 +57,19 @@ function PerfilTabsConteudo({ user }: Props) {
   return (
     <Tabs defaultValue={abaInicial} className="w-full space-y-6">
       <TabsList className="grid w-full grid-cols-3">
-        <TabsTrigger value="perfil" className="flex items-center gap-2">
+        <TabsTrigger value="perfil" className="flex min-w-0 items-center gap-1.5 px-1 text-xs sm:gap-2 sm:px-2 sm:text-sm">
           <User size={16} />
-          Perfil
+          <span className="truncate">Perfil</span>
         </TabsTrigger>
 
-        <TabsTrigger value="seguranca" className="flex items-center gap-2">
+        <TabsTrigger value="seguranca" className="flex min-w-0 items-center gap-1.5 px-1 text-xs sm:gap-2 sm:px-2 sm:text-sm">
           <Shield size={16} />
-          Segurança
+          <span className="truncate">Segurança</span>
         </TabsTrigger>
 
-        <TabsTrigger value={ABA_LOGIN_SOCIAL} className="flex items-center gap-2">
+        <TabsTrigger value={ABA_LOGIN_SOCIAL} className="flex min-w-0 items-center gap-1.5 px-1 text-xs sm:gap-2 sm:px-2 sm:text-sm">
           <Link2 size={16} />
-          Login social
+          <span className="truncate">Login social</span>
         </TabsTrigger>
       </TabsList>
 

@@ -11,7 +11,7 @@ interface Props {
 }
 
 /**
- * Preview do Banner (ver itens 2, 3 e 4 do pedido) — reaproveita o MESMO
+ * Preview do Banner — reaproveita o MESMO
  * modal usado na exibição real ao usuário logado (`BannerCarouselModal`),
  * passando um único banner. Isso garante que o Admin veja exatamente o
  * que será exibido de verdade, e evita ter três implementações visuais

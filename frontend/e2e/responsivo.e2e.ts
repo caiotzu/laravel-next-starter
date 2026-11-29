@@ -1,5 +1,5 @@
 /**
- * FRONT-007 / FRONT-008 / FRONT-009: em tela de celular (375 px) a página NÃO pode ganhar rolagem
+ * em tela de celular (375 px) a página NÃO pode ganhar rolagem
  * horizontal, a paginação precisa caber no cartão e as abas do cadastro de empresa precisam caber
  * na linha. As respostas do backend são interceptadas no proxy do BFF (`/api/proxy/admin`), então o
  * backend simulado não precisa conhecer essas telas.

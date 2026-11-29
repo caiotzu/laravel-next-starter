@@ -159,7 +159,6 @@ export function EmpresasTable({ data }: Props) {
                   </DropdownMenuTrigger>
 
                   <DropdownMenuContent align="end">
-                    {/* Visualizar */}
                     <AdminPermissionGuard permission="admin.empresa.visualizar" disableFallback={true}>
                       <DropdownMenuItem asChild>
                         <Link
@@ -171,8 +170,6 @@ export function EmpresasTable({ data }: Props) {
                         </Link>
                       </DropdownMenuItem>
                     </AdminPermissionGuard>
-
-                    {/* Editar */}
                     {!empresa.deletedAt && (
                       <AdminPermissionGuard permission="admin.empresa.atualizar" disableFallback={true}>
                         <DropdownMenuItem asChild>
@@ -186,8 +183,6 @@ export function EmpresasTable({ data }: Props) {
                         </DropdownMenuItem>
                       </AdminPermissionGuard>
                     )}
-
-                    {/* Ativar */}
                     {empresa.deletedAt && (
                       <AdminPermissionGuard permission="admin.empresa.ativar" disableFallback={true}>
                         <DropdownMenuItem
@@ -199,8 +194,6 @@ export function EmpresasTable({ data }: Props) {
                         </DropdownMenuItem>
                       </AdminPermissionGuard>
                     )}
-
-                    {/* Excluir */}
                     {!empresa.deletedAt && (
                       <AdminPermissionGuard permission="admin.empresa.excluir" disableFallback={true}>
                         <DropdownMenuItem
@@ -219,8 +212,6 @@ export function EmpresasTable({ data }: Props) {
           ))}
         </TableBody>
       </Table>
-
-      {/* ----------------- Modais compartilhados ----------------- */}
       {empresaSelecionada && modal.tipo === "excluir" && (
         <AlertDialog open onOpenChange={() => setModal({ tipo: null, empresaId: null })}>
           <AlertDialogContent>

@@ -25,8 +25,8 @@ class ChamadoAnexoController extends Controller
 
         $caminho = $registro->caminhoArmazenado();
 
-        // Anexos novos ficam no armazenamento privado. Os antigos (anteriores à correção)
-        // podem ainda estar no público até rodar `php artisan chamados:mover-anexos-privados`.
+        // Anexos novos ficam no armazenamento privado; os antigos podem ainda estar no público
+        // até rodar `php artisan chamados:mover-anexos-privados`.
         $visibilidade = collect([ArquivoVisibilidade::PRIVADO, ArquivoVisibilidade::PUBLICO])
             ->first(fn (ArquivoVisibilidade $v) => $caminho && $this->arquivos->exists($v, $caminho));
 

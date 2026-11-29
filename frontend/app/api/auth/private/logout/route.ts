@@ -28,7 +28,6 @@ export async function POST(req: Request) {
     let data: unknown = null;
 
     if (token) {
-      // Pega o user-agent original do navegador
       const userAgent = req.headers.get("user-agent") || "";
       const { forwardedFor, realIp } = ipsEncaminhados(req); // IP validado (lib/client-ip.ts)
 

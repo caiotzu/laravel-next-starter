@@ -14,9 +14,8 @@ return new class extends Migration
         /**
          * Links (0, 1 ou N) de um banner. Estrutura relacional desde o
          * início — nunca colunas `link_nome`/`link_url` soltas em
-         * `banners` — porque o pedido exige suporte nativo a múltiplos
-         * links (ver item 5 do pedido). `nome` é o texto exibido no botão
-         * na exibição do banner.
+         * `banners` — porque um banner suporta múltiplos links. `nome` é o
+         * texto exibido no botão na exibição do banner.
          */
         Schema::create('banner_links', function (Blueprint $table) {
             $table->uuid('id')->primary();

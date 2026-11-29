@@ -23,8 +23,8 @@ use OpenApi\Attributes as OA;
  * receberá o acesso, e pelos próprios administradores (ex.: atribuir responsável de chamado).
  * Só devolve administradores ativos, apenas id/nome/e-mail.
  *
- * SEC-008 / F-05: antes qualquer usuário autenticado (inclusive um cliente sem permissão
- * alguma) enumerava a equipe interna por tentativas de busca. Agora:
+ * Regras que impedem que qualquer usuário autenticado (inclusive um cliente sem permissão
+ * alguma) enumere a equipe interna por tentativas de busca:
  *  - quem não é Admin precisa da permissão `private.acesso_suporte.conceder` (sem ela: 403);
  *  - para quem não é Admin o e-mail volta mascarado (`ad***@dominio.com`): o nome basta para
  *    escolher. A lista aparece SEM precisar digitar nada (o cliente não sabe quem são os

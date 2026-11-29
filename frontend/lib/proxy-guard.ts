@@ -25,7 +25,7 @@ const HEADERS_PERMITIDOS: Record<string, string> = {
  *
  * `refresh` (e `login`/`2fa/verificar`) devolvem um JWT no corpo da resposta e o proxy repassa o
  * corpo ao navegador: um script na página poderia pedir um token novo e ficar com ele, anulando
- * a garantia de que o JWT só existe no servidor (SEC-009). Login, 2FA e logout têm handlers
+ * a garantia de que o JWT só existe no servidor. Login, 2FA e logout têm handlers
  * próprios em `app/api/auth/**` (que guardam o token na sessão); a aplicação também não usa
  * renovação de token.
  */
@@ -87,7 +87,7 @@ export function resolverUrlBackend(caminho: unknown): string | null {
     if (alvo.pathname !== prefixo && !alvo.pathname.startsWith(`${prefixo}/`)) return null;
 
     // `;` no caminho (`/..;/admin`) é truque de servidores Java; a API não usa parâmetros de caminho.
-    // Sem impacto no Laravel, mas não há motivo para encaminhar (F-13a da avaliação de 2026-09-29).
+    // Sem impacto no Laravel, mas não há motivo para encaminhar.
     if (alvo.pathname.includes(";") || /%3b/i.test(alvo.pathname)) return null;
 
     if (ehRotaDeAutenticacao(alvo.pathname.slice(prefixo.length))) return null;

@@ -131,7 +131,6 @@ export function GruposTable({ data }: Props) {
                   </DropdownMenuTrigger>
 
                   <DropdownMenuContent align="end">
-                    {/* Visualizar */}
                     <PrivatePermissionGuard permission="private.grupo.visualizar" disableFallback={true}>
                       <DropdownMenuItem asChild>
                         <Link
@@ -143,8 +142,6 @@ export function GruposTable({ data }: Props) {
                         </Link>
                       </DropdownMenuItem>
                     </PrivatePermissionGuard>
-
-                    {/* Editar */}
                     {!grupo.deletedAt && (
                       <PrivatePermissionGuard 
                         /*permission="private.grupo.atualizar"*/ 
@@ -165,8 +162,6 @@ export function GruposTable({ data }: Props) {
                         </DropdownMenuItem>
                       </PrivatePermissionGuard>
                     )}
-
-                    {/* Ativar */}
                     {grupo.deletedAt && (
                       <PrivatePermissionGuard permission="private.grupo.ativar" disableFallback={true}>
                         <DropdownMenuItem
@@ -178,8 +173,6 @@ export function GruposTable({ data }: Props) {
                         </DropdownMenuItem>
                       </PrivatePermissionGuard>
                     )}
-
-                    {/* Excluir */}
                     {!grupo.deletedAt && (
                       <PrivatePermissionGuard permission="private.grupo.excluir" disableFallback={true}>
                         <DropdownMenuItem
@@ -198,8 +191,6 @@ export function GruposTable({ data }: Props) {
           ))}
         </TableBody>
       </Table>
-
-      {/* ----------------- Modais compartilhados ----------------- */}
       {grupoSelecionado && modal.tipo === "excluir" && (
         <AlertDialog open onOpenChange={() => setModal({ tipo: null, grupoId: null })}>
           <AlertDialogContent>

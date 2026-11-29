@@ -1,5 +1,5 @@
 /**
- * SEC-008 / F-09: Content-Security-Policy completa, com nonce por requisição, imposta de verdade
+ * Content-Security-Policy completa, com nonce por requisição, imposta de verdade
  * pelo navegador (Chromium) contra o build de PRODUÇÃO. Três garantias:
  *  1. a política chega, uma só vez, com um nonce novo a cada requisição;
  *  2. nenhuma tela legítima viola a política (senão o bloqueio quebraria a aplicação);

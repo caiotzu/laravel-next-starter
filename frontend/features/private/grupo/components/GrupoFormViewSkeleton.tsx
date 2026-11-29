@@ -11,13 +11,10 @@ export function GrupoFormViewSkeleton() {
       </CardHeader>
 
       <CardContent className="space-y-6">
-        {/* Tabs */}
         <div className="grid w-full grid-cols-2 gap-2">
           <Skeleton className="h-10 rounded-md" />
           <Skeleton className="h-10 rounded-md" />
         </div>
-
-        {/* Formulário */}
         <div className="rounded-xl border p-6">
           <div className="grid grid-cols-12 gap-6">
             <div className="col-span-12 md:col-span-4 space-y-2">
@@ -27,8 +24,6 @@ export function GrupoFormViewSkeleton() {
             </div>
           </div>
         </div>
-
-        {/* Botão */}
         <div className="flex justify-end">
           <Skeleton className="h-10 w-40 rounded-md" />
         </div>

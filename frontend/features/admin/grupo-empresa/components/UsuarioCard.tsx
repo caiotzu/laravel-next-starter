@@ -209,18 +209,12 @@ export function UsuarioCard({ usuario }: Props) {
           </span>
         </p>
       </div>
-
-      
-
-      {/* ----------------- Modais compartilhados ----------------- */}
       {modal.tipo === "alterarStatus" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div
             className="absolute inset-0 bg-black/50"
             onClick={() => setModal({ tipo: null })}
           />
-
-          {/* Modal */}
           <div className="relative z-10 w-full max-w-md rounded-lg border bg-background p-6 shadow-xl">
             <div className="space-y-1">
               <h2 className="text-lg font-semibold">

@@ -1,5 +1,5 @@
 /**
- * TEST-005: EmpresaFormCreate (Admin). Abas, validação do Zod (CNPJ, UF, campos obrigatórios),
+ * EmpresaFormCreate (Admin). Abas, validação do Zod (CNPJ, UF, campos obrigatórios),
  * permissão no botão e payload entregue a `onSubmit`.
  */
 import { render, screen, waitFor } from "@testing-library/react";

@@ -1,6 +1,6 @@
 /**
  * Login social no BFF (Admin e Private): binding em cookie httpOnly, retorno do provedor,
- * sessão opaca (SEC-009) e 2FA sem expor token na URL do servidor.
+ * sessão opaca e 2FA sem expor token na URL do servidor.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

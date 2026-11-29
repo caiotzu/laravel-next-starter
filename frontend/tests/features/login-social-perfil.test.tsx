@@ -35,8 +35,10 @@ vi.mock("@/features/private/perfil/components/PerfilTabContent", () => ({ Perfil
 vi.mock("@/features/private/perfil/components/SegurancaTabContent", () => ({ SegurancaTabContent: () => <div>conteudo-seguranca</div> }));
 
 import { LoginSocialSection as SecaoAdmin } from "@/features/admin/perfil/components/login-social/LoginSocialSection";
+import { LoginSocialTabContent as ConteudoAdmin } from "@/features/admin/perfil/components/LoginSocialTabContent";
 import { PerfilTabs as TabsAdmin } from "@/features/admin/perfil/components/PerfilTabs";
 import { LoginSocialSection as SecaoPrivate } from "@/features/private/perfil/components/login-social/LoginSocialSection";
+import { LoginSocialTabContent as ConteudoPrivate } from "@/features/private/perfil/components/LoginSocialTabContent";
 import { PerfilTabs as TabsPrivate } from "@/features/private/perfil/components/PerfilTabs";
 
 type Opcoes = { onSuccess?: (dados: unknown) => void; onError?: (erro: unknown) => void; onSettled?: () => void };
@@ -222,5 +224,39 @@ describe.each([
     expect(toast.success).not.toHaveBeenCalled();
     expect(toast.error).not.toHaveBeenCalled();
     expect(nav.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe.each([
+  ["admin", ConteudoAdmin, SecaoAdmin],
+  ["private", ConteudoPrivate, SecaoPrivate],
+])("layout responsivo da aba Login social (%s)", (_nome, Conteudo) => {
+  it("o card ocupa metade da tela a partir do md e a largura toda no celular", () => {
+    const { container } = render(<Conteudo />);
+
+    const coluna = container.querySelector(".col-span-12");
+
+    expect(coluna).toHaveClass("md:col-span-6");
+    expect(coluna).not.toHaveClass("md:col-span-8");
+  });
+
+  it("cada provedor empilha no card estreito e vira linha no card largo (container query)", () => {
+    lista.data = { data: [google({ vinculado: true, email: "pessoa@gmail.com" }), google({ chave: "github", nome: "GitHub" })] };
+
+    const { container } = render(<Conteudo />);
+
+    expect(container.querySelector(".\\@container")).toBeInTheDocument();
+
+    const linhas = container.querySelectorAll(".rounded-xl.border");
+
+    expect(linhas).toHaveLength(2);
+    linhas.forEach((linha) => {
+      expect(linha).toHaveClass("flex-col", "@md:flex-row");
+    });
+
+    // botões ocupam a largura toda enquanto o card é estreito
+    screen.getAllByRole("button", { name: /Vincular|Desvincular/ }).forEach((botao) => {
+      expect(botao).toHaveClass("w-full", "@md:w-auto");
+    });
   });
 });

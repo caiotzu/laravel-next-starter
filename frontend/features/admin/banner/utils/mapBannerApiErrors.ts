@@ -33,11 +33,10 @@ const CAMPOS_DO_FORMULARIO: (keyof BannerFormData)[] = [
  * - Chaves sem um <input> individual registrado no formulário — como
  *   "links.0.url" ou "imagens.0.conteudo", que pertencem a itens de uma
  *   lista (botões/imagens) e não a um campo fixo — NÃO são descartadas:
- *   são devolvidas para quem chamou exibir em um alerta genérico. Antes,
- *   `setError` era chamado com esses nomes mesmo sem nenhum componente
- *   escutando esse `errors["links.0.url"]`, então o erro existia mas
- *   nunca aparecia em lugar nenhum (ver item 2 do pedido — nenhum erro
- *   retornado pela API pode ser escondido/engolido).
+ *   são devolvidas para quem chamou exibir em um alerta genérico. Chamar
+ *   `setError` com esses nomes não adiantaria: nenhum componente escuta
+ *   `errors["links.0.url"]`, então o erro existiria mas nunca apareceria.
+ *   Nenhum erro retornado pela API pode ser escondido/engolido.
  */
 export function mapBannerApiErrors(
   apiErrors: Record<string, string[] | undefined>,

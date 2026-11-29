@@ -6,7 +6,7 @@ import { z } from "@/lib/zod";
  * para dar feedback imediato no formulário. O backend continua sendo a
  * fonte de verdade: esta validação nunca substitui a dele, apenas evita
  * uma viagem ao servidor para um erro que já pode ser detectado no
- * cliente (ver item 2 do pedido).
+ * cliente.
  */
 export const bannerLinkSchema = z.object({
   nome: z.string().trim().min(1, "O nome do botão é obrigatório"),

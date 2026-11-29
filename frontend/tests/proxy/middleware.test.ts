@@ -125,7 +125,7 @@ describe("proxy.ts (proteção de rotas, com sessão no servidor)", () => {
   });
 });
 
-describe("proxy.ts — Content-Security-Policy com nonce (F-09)", () => {
+describe("proxy.ts — Content-Security-Policy com nonce", () => {
   const csp = (res: Response) => res.headers.get("content-security-policy") ?? "";
   const nonceDaCsp = (res: Response) => csp(res).match(/'nonce-([^']+)'/)?.[1];
 

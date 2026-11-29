@@ -73,7 +73,6 @@ export function PageHeader({
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      {/* Título */}
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">
           {title}
@@ -87,8 +86,6 @@ export function PageHeader({
 
         {children}
       </div>
-
-      {/* Ações */}
       {actions.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           {actions.map(renderAction)}

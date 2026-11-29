@@ -1,5 +1,5 @@
 /**
- * SEC-008 / F-10: o HTML do editor só pode sair com tags, atributos e links da allowlist
+ * o HTML do editor só pode sair com tags, atributos e links da allowlist
  * (a mesma do backend). Os ataques abaixo cobrem as famílias clássicas de XSS; para cada um,
  * o resultado é reanalisado como DOM e conferido contra os INVARIANTES (não contra um texto
  * esperado), o que também pega variações que ninguém previu.

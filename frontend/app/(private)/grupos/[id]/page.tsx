@@ -169,7 +169,6 @@ export default function Page() {
             />
             
             <PrivatePermissionGuard 
-              // permission="private.grupo.atualizar"
               permissions={[
                 "private.grupo.atualizar",
                 "private.grupo.sincronizar_permissao",

@@ -110,7 +110,7 @@ const eslintConfig = [
     ],
   },
 
-  // SEC-008 / F-09: o zod só pode ser importado por lib/zod.ts, que o configura (jitless) antes
+  // o zod só pode ser importado por lib/zod.ts, que o configura (jitless) antes
   // de qualquer schema existir; senão uma CSP sem 'unsafe-eval' reporta violação a cada página.
   {
     files: ["**/*.ts", "**/*.tsx"],

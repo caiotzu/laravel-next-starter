@@ -290,19 +290,14 @@ export function AuditoriasTable({ data }: Props) {
                 </DialogTitle>
 
                 <div className="flex items-center gap-2">
-                  {/* Copiar JSON Antes */}
                   <CopiarJsonButton
                     label="Copiar Antes"
                     valor={auditoriaSelecionada.dadosAntes}
                   />
-
-                  {/* Copiar JSON Depois */}
                   <CopiarJsonButton
                     label="Copiar Depois"
                     valor={auditoriaSelecionada.dadosDepois}
                   />
-
-                  {/* Modo desenvolvedor */}
                   <Button
                     type="button"
                     variant={modoDev ? "default" : "outline"}
@@ -350,7 +345,6 @@ export function AuditoriasTable({ data }: Props) {
                  * Mesmo que não exista conteúdo.
                  */
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {/* ANTES */}
                   <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 dark:border-red-900/60 dark:bg-red-950/30">
                     <p className="mb-2 text-[11px] font-medium tracking-wide text-red-700 uppercase dark:text-red-400">
                       Antes
@@ -366,8 +360,6 @@ export function AuditoriasTable({ data }: Props) {
                         : "---"}
                     </pre>
                   </div>
-
-                  {/* DEPOIS */}
                   <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-900/60 dark:bg-emerald-950/30">
                     <p className="mb-2 text-[11px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
                       Depois

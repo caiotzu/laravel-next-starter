@@ -77,11 +77,9 @@ export default function Page({
                 </Card>
               ) : (
                 <Card className="overflow-hidden p-2 shadow-sm">
-                  {/* Header da release */}
                   <div className="border-b">
                     <div className="px-6 py-8 lg:px-10 lg:py-10">
                       <div>
-                        {/* Badges */}
                         <div className="flex flex-wrap items-center gap-2">
                           {(() => {
                             const Icon = getReleaseTipoIcon(release.tipo);
@@ -105,13 +103,9 @@ export default function Page({
                             v{release.versao}
                           </Badge>
                         </div>
-
-                        {/* Título */}
                         <h1 className="mt-5 max-w-4xl text-3xl font-bold tracking-tight text-balance lg:text-4xl">
                           {release.titulo}
                         </h1>
-
-                        {/* Metadados */}
                         {release.publicadoEm && (
                           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
                             <div className="flex items-center gap-2">
@@ -127,8 +121,6 @@ export default function Page({
                       </div>
                     </div>
                   </div>
-
-                  {/* Conteúdo */}
                   <CardContent className="px-6 py-10 lg:px-10 lg:py-12">
                     <article>
                       <RichTextViewer html={release.conteudo} />

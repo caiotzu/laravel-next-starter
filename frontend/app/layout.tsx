@@ -32,16 +32,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {/* <ReactQueryProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          > */}
             {children}
-          {/* </ThemeProvider>
-        </ReactQueryProvider> */}
       </body>
     </html>
   );

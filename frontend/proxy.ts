@@ -41,7 +41,7 @@ export async function proxy(req: NextRequest) {
   // Encontra rota correspondente
   const route = sortedRoutes.find((r) => r.regex!.test(pathname));
 
-  // CSP com nonce por requisição (SEC-008 / F-09). O nonce vai no header da REQUISIÇÃO para o
+  // CSP com nonce por requisição. O nonce vai no header da REQUISIÇÃO para o
   // Next aplicá-lo nos próprios scripts e para o layout lê-lo (`x-nonce`), e a política vai no
   // header da RESPOSTA para o navegador impô-la.
   const nomeCsp = cabecalhoDaCsp(process.env.CSP_MODO);

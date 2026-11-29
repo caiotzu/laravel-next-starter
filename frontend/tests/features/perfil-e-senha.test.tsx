@@ -1,5 +1,5 @@
 /**
- * PerfilTabContent e SenhaSection (Admin e Private). Cobrem o `useWatch` introduzido na FRONT-003:
+ * PerfilTabContent e SenhaSection (Admin e Private). Cobrem o uso de `useWatch`:
  * o campo "senha atual" aparece só quando o e-mail é alterado, e os requisitos da nova senha
  * reagem ao que é digitado.
  */

@@ -112,9 +112,8 @@ export async function excluirBanner(id: string) {
 /**
  * Equivalente ao `listarBannersDisponiveis` do domínio private (ver
  * `domains/private/banner/services/bannerService.ts`), só que para o
- * público Admin — usa o endpoint `/admin/banners/disponiveis`, que antes
- * não existia (ver item 8 do pedido: por isso o banner nunca aparecia
- * para o Admin, mesmo direcionado a ele). O backend já resolve
+ * público Admin — usa o endpoint `/admin/banners/disponiveis`, para que o
+ * banner direcionado ao Admin apareça para ele. O backend já resolve
  * status + período + direcionamento; aqui é só buscar e mapear.
  */
 export async function listarBannersDisponiveis() {

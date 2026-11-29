@@ -1,5 +1,5 @@
 /**
- * TEST-005: MensagemFormCreate (Admin). Valida a regra "o destino obrigatório depende do
+ * MensagemFormCreate (Admin). Valida a regra "o destino obrigatório depende do
  * direcionamento" e o payload entregue a `onSubmit`.
  */
 import { render, screen, waitFor } from "@testing-library/react";

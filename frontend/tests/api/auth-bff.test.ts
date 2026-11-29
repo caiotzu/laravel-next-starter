@@ -1,5 +1,5 @@
 /**
- * SEC-009: o JWT só pode existir no servidor (Redis). O navegador recebe um cookie de sessão
+ * o JWT só pode existir no servidor (Redis). O navegador recebe um cookie de sessão
  * OPACO. Roda para os 4 handlers (Admin e Private × login e 2FA).
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -195,7 +195,7 @@ describe.each(casos.filter((c) => !c.doisFatores))("BFF $nome — login com 2FA 
       status: 200,
       data: { "2fa_enable": true, temp_token: "7f9c24e8-3b12-4e8a-9d11-0c8d5a1b2f33" },
     });
-    // antes o cookie era gravado vazio, apagando uma sessão válida do mesmo contexto
+    // um cookie vazio apagaria uma sessão válida do mesmo contexto
     expect(jar.gravacoes).toHaveLength(0);
     expect(jar.valor(`${contexto}_sid`)).toBe("sid-existente");
     expect(harness.redis.total()).toBe(0);

@@ -22,8 +22,6 @@ export default function UsuarioView(
       className={`rounded-xl shadow-sm border-l-4 bg-card p-6 ${getUsuarioStatusBorder( usuario.status )}`}
     >
       <div className="flex flex-col md:flex-row items-center md:items-start gap-10 p-8">
-
-				{/* Avatar */}
         <div className="relative group">
           <div className="relative">
             <Avatar className="h-28 w-28 transition-all duration-300 group-hover:scale-105">
@@ -34,8 +32,6 @@ export default function UsuarioView(
             </Avatar>
           </div>
         </div>
-
-        {/* Informações */}
         <div className="flex-1 w-full space-y-6">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight">

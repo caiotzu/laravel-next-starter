@@ -8,8 +8,7 @@ import { BannerLinkValue } from "../components/BannerLinksField";
  * Monta o formato que `BannerPreviewModal` (por baixo, `BannerCarouselModal`)
  * espera — o MESMO formato usado na exibição real ao usuário — a partir
  * dos dados ATUAIS do formulário de cadastro/edição, mesmo que o banner
- * ainda não tenha sido salvo (sem id, imagens ainda locais). Ver itens 2
- * e 3 do pedido.
+ * ainda não tenha sido salvo (sem id, imagens ainda locais).
  *
  * `id` e os `id` de imagens/links novos são só identificadores de UI
  * (React key) — nunca são enviados a lugar nenhum, então um valor fixo
@@ -39,8 +38,8 @@ export function bannerPreviewDoFormulario(dados: {
 }
 
 /**
- * Mesmo formato, a partir de um banner já salvo (ver item 4 do pedido —
- * Preview na listagem, onde só há os dados que já vieram do backend).
+ * Mesmo formato, a partir de um banner já salvo (Preview na listagem,
+ * onde só há os dados que já vieram do backend).
  */
 export function bannerPreviewDoBannerSalvo(banner: Banner): BannerDisponivel {
   return {

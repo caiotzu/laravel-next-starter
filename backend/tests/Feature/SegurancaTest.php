@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Testes de regressão das correções da revisão de segurança (ver docs/seguranca.md).
- * Cada teste prova UMA correção e falharia com o comportamento anterior.
+ * Testes de regressão das proteções descritas em docs/seguranca.md.
+ * Cada teste prova UMA proteção e falharia sem ela.
  */
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -230,7 +230,7 @@ test('atualizar status de usuário de cliente não alcança usuários admin', fu
     $alvoAdmin = criarUsuarioSeg($c['grupoAdmin'], 'outro.admin@exemplo.com');
     $auth = autenticarSeg($c['admin']);
 
-    // Antes: {grupoId} da URL era usado sem checar o tipo do grupo -> bloqueava um admin.
+    // O {grupoId} da URL precisa ser um grupo de empresas: com o id de um grupo Admin a rota responde 400.
     $this->withHeader('Authorization', "Bearer {$auth['token']}")
         ->patchJson("/api/admin/grupos-empresas/{$c['grupoAdmin']->id}/usuarios/{$alvoAdmin->id}/status", ['status' => 'bloqueado'])
         ->assertStatus(400);

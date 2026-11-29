@@ -3,9 +3,9 @@ import { isIP } from "node:net";
 /**
  * IP do usuário final para repassar ao backend (Laravel) em X-Forwarded-For / X-Real-IP.
  *
- * Por que existe: antes o BFF repassava o X-Forwarded-For que chegava na requisição SEM
- * validar. Se o Next estiver exposto (ou o proxy só "acrescentar" ao header do cliente), um
- * atacante forjaria o próprio IP e escaparia dos rate limits por IP do backend.
+ * Por que existe: repassar o X-Forwarded-For que chega na requisição SEM validar permitiria que,
+ * com o Next exposto (ou um proxy que só "acrescenta" ao header do cliente), um atacante forjasse
+ * o próprio IP e escapasse dos rate limits por IP do backend.
  *
  * Como funciona: TRUSTED_PROXY_HOPS = quantos proxies reversos SEUS (nginx, Cloudflare,
  * load balancer...) ficam na frente do Next e acrescentam ao X-Forwarded-For. O IP real do

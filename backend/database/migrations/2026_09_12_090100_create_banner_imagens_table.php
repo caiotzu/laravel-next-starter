@@ -14,7 +14,7 @@ return new class extends Migration
         /**
          * Imagens de um banner. Estrutura relacional desde o início — nunca
          * uma única coluna `imagem` em `banners` — porque um banner exige
-         * no mínimo 1 imagem e suporta múltiplas (ver item 4 do pedido).
+         * no mínimo 1 imagem e suporta múltiplas.
          *
          * Mesmo disco/convenção de caminho já usado para anexos de chamado
          * (ver `chamado_anexos.caminho` / ChamadoService::criarMensagem):

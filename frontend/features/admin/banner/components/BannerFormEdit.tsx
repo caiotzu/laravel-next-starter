@@ -70,10 +70,8 @@ export function BannerFormEdit({
       return;
     }
 
-    // Mesma validação aplicada no cadastro (ver item 2 do pedido): a
-    // regra de nome/URL obrigatórios nos botões não pode valer só para
-    // quem está criando um banner — edição segue exatamente a mesma
-    // regra, senão o mesmo problema reaparece aqui.
+    // Mesma validação do cadastro: a regra de nome/URL obrigatórios nos
+    // botões vale também na edição.
     const errosDosBotoes = validarBannerLinks(links);
 
     if (Object.keys(errosDosBotoes).length > 0) {

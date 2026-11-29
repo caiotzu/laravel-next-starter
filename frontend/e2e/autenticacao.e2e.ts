@@ -12,7 +12,7 @@ const areas = [
 for (const area of areas) {
   test.describe(`Autenticação ${area.nome}`, () => {
     test("login válido: entra na área, grava só um cookie de sessão OPACO e o JWT nunca chega ao navegador", async ({ page, context }) => {
-      // SEC-009: nenhuma resposta que o navegador recebe pode conter o JWT
+      // nenhuma resposta que o navegador recebe pode conter o JWT
       const corposRecebidos: string[] = [];
       page.on("response", async (r) => {
         if (r.url().startsWith("http://127.0.0.1:3100")) corposRecebidos.push(await r.text().catch(() => ""));

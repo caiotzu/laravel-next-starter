@@ -1,4 +1,3 @@
-// EmpresaFormView.tsx
 "use client";
 
 import { Building2, Mail, MapPin, Phone } from "lucide-react";

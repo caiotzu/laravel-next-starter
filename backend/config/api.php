@@ -67,6 +67,16 @@ return [
                 'nome' => 'Google',
                 'ativo' => env('AUTENTICACAO_SOCIAL_GOOGLE_ATIVO', false),
             ],
+            'microsoft' => [
+                'adapter' => \App\Services\External\AutenticacaoSocial\MicrosoftService::class,
+                'nome' => 'Microsoft',
+                'ativo' => env('AUTENTICACAO_SOCIAL_MICROSOFT_ATIVO', false),
+            ],
+            'github' => [
+                'adapter' => \App\Services\External\AutenticacaoSocial\GitHubService::class,
+                'nome' => 'GitHub',
+                'ativo' => env('AUTENTICACAO_SOCIAL_GITHUB_ATIVO', false),
+            ],
         ],
     ],
 ];

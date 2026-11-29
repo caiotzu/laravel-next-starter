@@ -1,5 +1,5 @@
 /**
- * SEC-009: logout encerra a sessão NO SERVIDOR (Redis), apaga o cookie e revoga o token no
+ * logout encerra a sessão NO SERVIDOR (Redis), apaga o cookie e revoga o token no
  * backend — e não deixa o usuário "preso" se o backend ou o Redis falharem.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

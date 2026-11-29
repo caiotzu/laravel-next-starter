@@ -12,10 +12,9 @@ final class DashboardFiltroDTO
         public readonly DashboardPeriodo $periodo,
         public readonly Carbon $inicio,
         public readonly Carbon $fim,
-        // Janela imediatamente anterior, de mesma duração — usada para o
-        // comparativo "+12% em relação ao período anterior" (ver seção 8
-        // do pedido). Ex: se o período é "últimos 30 dias", o anterior são
-        // os 30 dias antes desse.
+        // Janela imediatamente anterior, de mesma duração, usada no comparativo
+        // "+12% em relação ao período anterior". Ex: se o período é "últimos 30 dias",
+        // o anterior são os 30 dias antes desse.
         public readonly Carbon $inicioAnterior,
         public readonly Carbon $fimAnterior,
     ) {}

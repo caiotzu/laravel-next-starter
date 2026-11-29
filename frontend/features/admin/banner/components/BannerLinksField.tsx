@@ -21,7 +21,7 @@ interface Props {
 }
 
 /**
- * Campo de links do banner — 0, 1 ou N links (ver item 5 do pedido). Cada
+ * Campo de links do banner — 0, 1 ou N links. Cada
  * link tem nome (texto do botão na exibição) e URL. Estrutura sempre uma
  * lista, nunca um único par nome/url solto no formulário.
  */

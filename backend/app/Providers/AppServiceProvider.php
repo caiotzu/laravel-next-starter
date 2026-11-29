@@ -86,18 +86,16 @@ class AppServiceProvider extends ServiceProvider
 
         // Endpoints públicos de recuperação e onboarding (primeiro-acesso, redefinir-senha,
         // esqueceu-senha, version). Os tokens desses fluxos têm alta entropia, então o limite é só
-        // contra inundação. Era 10 req/min por IP: num escritório (um IP público para todos) a
-        // integração de uma empresa nova, com vários usuários abrindo o primeiro acesso ao mesmo
-        // tempo, recebia 429.
+        // contra inundação, folgado o bastante para um escritório (um IP público para todos)
+        // integrar vários usuários ao mesmo tempo.
         RateLimiter::for('api-publica', function (Request $request) {
             return Limit::perMinute(30)->by($request->ip());
         });
 
         // Login e 2FA (Admin e Private): SÓ um teto de inundação por IP. A proteção contra adivinhar
-        // senha e código está nos controllers e conta apenas FALHAS (login por IP+e-mail e por IP,
-        // 2FA por usuário e por IP). Antes estas rotas dividiam o `api-publica` (10 req/min por IP):
-        // num escritório, a 6ª pessoa a entrar com 2FA no mesmo minuto levava 429 (cada login com
-        // 2FA são 2 requisições), mesmo digitando tudo certo.
+        // senha e código está nos controllers e conta apenas FALHAS (ver LimiteAutenticacao). Um
+        // teto baixo aqui bloquearia um escritório inteiro entrando ao mesmo tempo, mesmo digitando
+        // tudo certo (cada login com 2FA são 2 requisições).
         RateLimiter::for('autenticacao', function (Request $request) {
             return Limit::perMinute(120)->by($request->ip());
         });

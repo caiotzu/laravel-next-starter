@@ -17,6 +17,5 @@ export interface Usuario {
   updatedAt: string | null;
   deletedAt: string | null;
 
-  // relacionamentos
   grupo?: Grupo
 }

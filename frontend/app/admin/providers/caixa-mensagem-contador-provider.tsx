@@ -10,10 +10,10 @@ import { protectedRoutes } from "@/routes/routes"
 const CaixaMensagemContadorContext = createContext<number>(0)
 
 /**
- * Mesmo problema e mesma correção do MensagemContadorProvider do Private
- * (ver app/(private)/providers/mensagem-contador-provider.tsx): o SiteHeader
- * do Admin também é montado individualmente por cada page.tsx, em vez de
- * viver no layout persistente, então o contador remonta a cada navegação.
+ * O SiteHeader do Admin é montado individualmente por cada page.tsx, em vez de
+ * viver no layout persistente, então o contador remontaria a cada navegação.
+ * Este provider mantém a mesma instância entre as páginas (equivalente ao
+ * MensagemContadorProvider do Private).
  */
 function exigePermissoesAdmin(pathname: string): boolean {
   return protectedRoutes.some(

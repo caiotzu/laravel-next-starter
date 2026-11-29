@@ -65,7 +65,6 @@ final class EmpresaAtualizacaoDTO
             'status' => $this->status,
         ];
 
-        // Se o status vier null não alterar
         if (is_null($this->status)) {
             unset($dados['status']);
         }

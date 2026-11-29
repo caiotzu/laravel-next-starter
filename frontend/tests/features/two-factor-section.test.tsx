@@ -1,6 +1,6 @@
 /**
  * TwoFactorSection (Admin e Private): habilitar e desabilitar o 2FA. Cobre o `useSyncedState`
- * (estado local que acompanha a prop `twoFactorEnabled`) em uso real, refatorado na FRONT-003.
+ * (estado local que acompanha a prop `twoFactorEnabled`) em uso real.
  */
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

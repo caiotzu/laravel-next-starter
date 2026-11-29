@@ -131,7 +131,6 @@ export function GrupoEmpresasTable({ data }: Props) {
                   </DropdownMenuTrigger>
 
                   <DropdownMenuContent align="end">
-                    {/* Visualizar */}
                     <AdminPermissionGuard permission="admin.grupo_empresa.visualizar" disableFallback={true}>
                       <DropdownMenuItem asChild>
                         <Link
@@ -143,8 +142,6 @@ export function GrupoEmpresasTable({ data }: Props) {
                         </Link>
                       </DropdownMenuItem>
                     </AdminPermissionGuard>
-
-                    {/* Editar */}
                     {!grupo.deletedAt && (
                       <AdminPermissionGuard permission="admin.grupo_empresa.atualizar" disableFallback={true}>
                         <DropdownMenuItem asChild>
@@ -158,8 +155,6 @@ export function GrupoEmpresasTable({ data }: Props) {
                         </DropdownMenuItem>
                       </AdminPermissionGuard>
                     )}
-
-                    {/* Ativar */}
                     {grupo.deletedAt && (
                       <AdminPermissionGuard permission="admin.grupo_empresa.ativar" disableFallback={true}>
                         <DropdownMenuItem
@@ -171,8 +166,6 @@ export function GrupoEmpresasTable({ data }: Props) {
                         </DropdownMenuItem>
                       </AdminPermissionGuard>
                     )}
-
-                    {/* Excluir */}
                     {!grupo.deletedAt && (
                       <AdminPermissionGuard permission="admin.grupo_empresa.excluir" disableFallback={true}>
                         <DropdownMenuItem
@@ -191,8 +184,6 @@ export function GrupoEmpresasTable({ data }: Props) {
           ))}
         </TableBody>
       </Table>
-
-      {/* ----------------- Modais compartilhados ----------------- */}
       {grupoSelecionado && modal.tipo === "excluir" && (
         <AlertDialog open onOpenChange={() => setModal({ tipo: null, grupoId: null })}>
           <AlertDialogContent>

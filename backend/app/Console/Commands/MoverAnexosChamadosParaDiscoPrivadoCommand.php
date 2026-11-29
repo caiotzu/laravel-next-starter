@@ -10,8 +10,9 @@ use App\Models\ChamadoAnexo;
 
 /**
  * Move os anexos de chamado já existentes do armazenamento público (acessível por URL direta
- * em /storage/...) para o privado. Necessário uma única vez ao aplicar a correção
- * que passou a entregar anexos por link assinado; anexos novos já nascem no disco privado.
+ * em /storage/...) para o privado. Necessário uma única vez, para anexos criados quando o
+ * armazenamento ainda era público; hoje eles são entregues por link assinado e já nascem no
+ * disco privado.
  *
  * Idempotente e seguro: copia, confere e só então apaga o original. Use --dry-run para ver o
  * que seria movido.

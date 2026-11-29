@@ -44,7 +44,6 @@ export function SupportModeBanner() {
 
   return (
     <div className="flex min-w-0 items-center justify-center gap-2">
-      {/* Status do suporte */}
       <div className="flex min-w-0 items-center gap-2">
         <div className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <ShieldCheck className="size-4" />
@@ -73,11 +72,7 @@ export function SupportModeBanner() {
           </div>
         </div>
       </div>
-
-      {/* Separador */}
       <div className="hidden h-5 w-px bg-border sm:block" />
-
-      {/* Tempo restante */}
       <div
         className={[
           "flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1",
@@ -102,8 +97,6 @@ export function SupportModeBanner() {
             : "--:--"}
         </span>
       </div>
-
-      {/* Sair */}
       <Button
         size="sm"
         variant="outline"

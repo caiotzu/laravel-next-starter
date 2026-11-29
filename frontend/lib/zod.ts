@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Único ponto de importação do zod (SEC-008 / F-09).
+ * Único ponto de importação do zod.
  *
  * `jitless` desliga a otimização do zod que gera código com `new Function`. Sob uma CSP estrita
  * (sem 'unsafe-eval') essa sondagem é BLOQUEADA e o navegador reporta uma violação de CSP a cada
@@ -11,7 +11,7 @@ import { z } from "zod";
  * A configuração precisa valer ANTES de qualquer schema ser criado, por isso todos os módulos
  * importam o `z` daqui e não direto de "zod" (regra do ESLint em eslint.config.mjs).
  *
- * FRONT-005: mensagens em português para TODO o frontend. Sem isso, um campo ausente (ou com
+ * mensagens em português para TODO o frontend. Sem isso, um campo ausente (ou com
  * valor de tipo errado) mostrava ao usuário textos como "Invalid input: expected string,
  * received undefined". A mensagem escrita no próprio schema (`.min(3, "…")`) continua tendo
  * prioridade; esta configuração só vale quando o schema não define a sua.

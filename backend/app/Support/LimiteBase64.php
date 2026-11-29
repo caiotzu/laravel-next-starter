@@ -6,7 +6,7 @@ namespace App\Support;
  * Tamanho máximo, em CARACTERES, de um campo base64 que representa um arquivo de até N bytes.
  *
  * Os uploads (avatar, anexos de chamado, imagens de banner) chegam como texto base64 dentro do
- * JSON. Conferir o limite só DEPOIS de `base64_decode` (SEC-008 / F-12) obrigava o servidor a
+ * JSON. Conferir o limite só DEPOIS de `base64_decode` obrigava o servidor a
  * decodificar qualquer coisa que coubesse em `post_max_size` antes de recusar. Com este teto na
  * regra `max:` do próprio campo, a recusa acontece antes da decodificação.
  */

@@ -150,7 +150,6 @@ export function UsuariosTable({ data }: Props) {
                   </DropdownMenuTrigger>
 
                   <DropdownMenuContent align="end">
-                    {/* Visualizar */}
                     <PrivatePermissionGuard permission="private.usuario.visualizar" disableFallback={true}>
                       <DropdownMenuItem asChild>
                         <Link
@@ -162,8 +161,6 @@ export function UsuariosTable({ data }: Props) {
                         </Link>
                       </DropdownMenuItem>
                     </PrivatePermissionGuard>
-
-                    {/* Editar */}
                     {!usuario.deletedAt && (
                       <PrivatePermissionGuard permission="private.usuario.atualizar" disableFallback={true}>
                         <DropdownMenuItem asChild>
@@ -177,8 +174,6 @@ export function UsuariosTable({ data }: Props) {
                         </DropdownMenuItem>
                       </PrivatePermissionGuard>
                     )}
-
-                    {/* Ativar */}
                     {usuario.deletedAt && (
                       <PrivatePermissionGuard permission="private.usuario.ativar" disableFallback={true}>
                         <DropdownMenuItem
@@ -190,8 +185,6 @@ export function UsuariosTable({ data }: Props) {
                         </DropdownMenuItem>
                       </PrivatePermissionGuard>
                     )}
-
-                    {/* Excluir */}
                     {!usuario.deletedAt && (
                       <PrivatePermissionGuard permission="private.usuario.excluir" disableFallback={true}>
                         <DropdownMenuItem

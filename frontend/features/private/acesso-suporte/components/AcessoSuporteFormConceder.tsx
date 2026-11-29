@@ -104,7 +104,6 @@ export function AcessoSuporteFormConceder({
     <div className="w-full px-2 py-3 sm:px-3 lg:px-4">
       <Card className="w-full overflow-hidden rounded-2xl border shadow-sm">
         <div className="grid lg:grid-cols-[0.75fr_1.25fr]">
-          {/* Lado informativo */}
           <div className="border-b p-6 sm:p-7 lg:border-b-0 lg:border-r lg:p-8 xl:p-10">
             <div className="flex h-full flex-col">
               <div className="flex items-center gap-3">
@@ -213,8 +212,6 @@ export function AcessoSuporteFormConceder({
               </div>
             </div>
           </div>
-
-          {/* Lado do formulário */}
           <div className="p-6 sm:p-7 lg:p-8 xl:p-10">
             <form
               onSubmit={handleSubmit(() => setConfirmando(true))}

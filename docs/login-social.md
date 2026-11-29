@@ -1,6 +1,6 @@
-# Login social (Google e novos provedores)
+# Login social (Google, Microsoft, GitHub e novos provedores)
 
-Permite entrar com uma conta Google (e, no futuro, Microsoft, GitHub...) nas áreas **Admin** e **Private**.
+Permite entrar com uma conta **Google**, **Microsoft** (Outlook, Hotmail, Live e Microsoft 365) ou **GitHub** nas áreas **Admin** e **Private**. Cada provedor é opcional e se liga por variável de ambiente.
 
 > **Regra central: o login social nunca cria usuário.** A conta do provedor só entra se o e-mail dela já pertencer a um usuário **cadastrado e ativo** daquela área. Convidado, inativo, bloqueado, expirado ou inexistente → recusado, sempre com a mesma mensagem.
 
@@ -44,7 +44,7 @@ O primeiro login cria um vínculo em `usuario_identidades_sociais` (auditado, ap
 
 Cada usuário gerencia as próprias contas em **Perfil → Login social** (Admin e Private).
 
-- **Vincular:** o usuário informa a **senha atual**, é levado ao provedor e volta para a mesma aba. A conta do provedor pode ter **e-mail diferente** do cadastro (o usuário provou as duas coisas), mas o e-mail precisa estar **verificado** no provedor. Uma conta do provedor só pode pertencer a **um** usuário, e um usuário tem **uma** conta por provedor.
+- **Vincular:** o usuário informa a **senha atual**, é levado ao provedor e volta para a mesma aba. A conta do provedor pode ter **e-mail diferente** do cadastro (o usuário provou as duas coisas), e não precisa estar verificado: a conta é identificada pelo **ID estável** do provedor, nunca pelo e-mail. Uma conta do provedor só pode pertencer a **um** usuário, e um usuário tem **uma** conta por provedor.
 - **Desvincular:** remove o vínculo; o login por e-mail e senha não é afetado. Funciona mesmo que o provedor tenha sido desativado depois (aparece como "Indisponível no momento").
 - Vincular e desvincular ficam no histórico de auditoria do usuário.
 
@@ -71,39 +71,80 @@ Rotas (todas do próprio usuário autenticado; `/admin/...` na área Admin):
 | POST | `/perfil/login-social/{provedor}/vincular/callback` | Associa a conta ao usuário |
 | DELETE | `/perfil/login-social/{provedor}` | Desvincula |
 
-## Configurar o Google
+## Configurar os provedores
+
+Em todos, o host do retorno é o do **frontend** (`APP_URL_FRONTEND`) e há uma URI por área e por provedor (`…/api/auth/{admin|private}/social/{chave}/callback`). Sem `…_ATIVO="true"` ou sem as credenciais, o provedor **não aparece** na tela e `/iniciar` responde 404. Depois de editar o `.env`, rode `php artisan config:clear` e `php artisan migrate`.
+
+### Google
 
 1. Google Cloud Console → *APIs e serviços* → *Credenciais* → **ID do cliente OAuth** (aplicativo da Web).
-2. **URIs de redirecionamento autorizados** (uma por área que for usar; o host é o do **frontend**, `APP_URL_FRONTEND`):
+2. **URIs de redirecionamento autorizados** (o campo "Origens JavaScript autorizadas" não é usado):
    - `https://SEU-FRONTEND/api/auth/admin/social/google/callback`
    - `https://SEU-FRONTEND/api/auth/private/social/google/callback`
-3. No `backend/.env`:
+3. `backend/.env`: `AUTENTICACAO_SOCIAL_GOOGLE_ATIVO="true"`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+
+### Microsoft (Outlook / Microsoft 365)
+
+1. Portal do Azure → *Microsoft Entra ID* → *Registros de aplicativo* → **Novo registro**. Em *Tipos de conta com suporte*, escolha o que a plataforma aceita (a opção com "contas pessoais da Microsoft" libera Outlook/Hotmail/Live).
+2. *Autenticação* → **Adicionar plataforma → Web** e cadastre as URIs de redirecionamento:
+   - `https://SEU-FRONTEND/api/auth/admin/social/microsoft/callback`
+   - `https://SEU-FRONTEND/api/auth/private/social/microsoft/callback`
+3. *Certificados e segredos* → **Novo segredo do cliente** (copie o **Valor**, não o ID; ele expira e precisa ser renovado).
+4. *(recomendado, contas corporativas)* *Configuração de token* → **Adicionar declaração opcional** → tipo **ID** → `xms_edov`. Sem ela, contas corporativas não entram pelo e-mail no primeiro login (veja abaixo); o vínculo pelo perfil funciona de qualquer forma.
+5. `backend/.env`:
 
 ```
-AUTENTICACAO_SOCIAL_GOOGLE_ATIVO="true"
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
+AUTENTICACAO_SOCIAL_MICROSOFT_ATIVO="true"
+MICROSOFT_CLIENT_ID=<ID do aplicativo (cliente)>
+MICROSOFT_CLIENT_SECRET=<valor do segredo>
+MICROSOFT_TENANT="common"   # common | organizations | consumers | <ID do tenant>
 ```
 
-4. `php artisan migrate`. Sem o `ATIVO` ou sem as credenciais, o provedor **não aparece** na tela e `/iniciar` responde 404.
+Com `MICROSOFT_TENANT` igual ao ID de um tenant, só contas dele entram. O botão exibe "Microsoft".
 
-## Adicionar um novo provedor (Microsoft, GitHub...)
+### GitHub
+
+1. GitHub → *Settings* → *Developer settings* → **OAuth Apps** → *New OAuth App*.
+2. **Authorization callback URL:** o GitHub guarda **uma** URL por OAuth App, mas aceita um `redirect_uri` que seja um **subcaminho** dela. Cadastre a raiz comum às duas áreas e um único OAuth App atende Admin e Private:
+   - `https://SEU-FRONTEND/api/auth`
+   - (o backend envia `…/api/auth/admin/social/github/callback` e `…/api/auth/private/social/github/callback`)
+3. `backend/.env`: `AUTENTICACAO_SOCIAL_GITHUB_ATIVO="true"`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`.
+
+Se o GitHub recusar com `redirect_uri_mismatch`, confira se a callback URL cadastrada é prefixo exato da URL enviada (mesmo host, porta e `https`).
+
+## Regras de identidade por provedor
+
+O vínculo guarda o **ID estável** do provedor; o e-mail só serve para o **primeiro login** (ligar a conta a um usuário já cadastrado) e, nele, precisa estar **verificado**.
+
+| Provedor | ID usado | E-mail verificado quando |
+|---|---|---|
+| Google | `sub` | `email_verified` é verdadeiro |
+| Microsoft | `tid` + `oid` (tenant + usuário) | conta pessoal da Microsoft, ou o token traz `xms_edov` verdadeiro |
+| GitHub | `id` numérico da conta | existe um e-mail verificado na conta (de preferência o primário) |
+
+Por quê:
+
+- **Microsoft:** o e-mail de contas corporativas é mutável e pode não ser verificado; um administrador de **outro** tenant poderia colocar o e-mail de um usuário seu no próprio perfil (ataque "nOAuth"). Por isso a identidade é `tid` + `oid` e um tenant de terceiro com o mesmo e-mail **não** assume a conta de quem já está vinculado. O `id_token` é conferido (emissor, audiência, validade, tenant).
+- **GitHub:** o `login` pode ser trocado e reaproveitado, então vale o `id`. Quem mantém o e-mail privado ou não verificado ainda vincula pelo perfil e depois entra normalmente; só o login automático por e-mail é que fica de fora. Se a conta tiver vários e-mails verificados, o login automático usa o **primário**.
+
+## Adicionar um novo provedor
 
 O fluxo (state, PKCE, vínculo, sessão, 2FA, rotas, telas) é único. Um provedor novo é só:
 
-1. **Classe** `app/Services/External/AutenticacaoSocial/<Nome>Service.php` implementando `ProvedorSocialInterface` (`configurado`, `usaPkce`, `urlAutorizacao`, `obterIdentidade`), seguindo `GoogleService`. Ela devolve um `IdentidadeSocialDTO` (`id` estável, `email`, `emailVerificado`).
+1. **Classe** `app/Services/External/AutenticacaoSocial/<Nome>Service.php` implementando `ProvedorSocialInterface` (`configurado`, `usaPkce`, `urlAutorizacao`, `obterIdentidade`), seguindo `GoogleService` (OpenID Connect com `userinfo`), `MicrosoftService` (OpenID Connect com `id_token`) ou `GitHubService` (OAuth 2.0 puro). Ela devolve um `IdentidadeSocialDTO` (`id` estável, `email`, `emailVerificado`).
 2. **Credenciais** em `config/services.php` + `.env.example`.
 3. **Entrada** em `config/api.php` → `autenticacao_social.provedores` (`adapter`, `nome`, `ativo`).
 4. **Teste:** copie o padrão de `tests/Feature/LoginSocialTest.php` (Http::fake do provedor).
-5. *(opcional)* ícone de marca em `ICONES` (`components/forms/social-login-buttons.tsx`); sem ele o botão usa um ícone genérico.
+5. *(opcional)* ícone de marca em `components/forms/provedor-social-icone.tsx`; sem ele o botão usa um ícone genérico.
 
 O frontend lê a lista em `GET /…/login/social/provedores`: **não precisa de mudança** para o botão aparecer.
 
-Cuidados por provedor:
+Cuidados ao escrever um provedor:
 
-- **`emailVerificado` precisa ser verdadeiro de verdade.** Se o provedor não garante e-mail verificado (ex.: Microsoft multi-tenant; no GitHub só o e-mail marcado como `verified` e `primary` de `/user/emails`), devolva `false` — o serviço recusa. Nunca marque `true` por padrão.
-- **GitHub não é OIDC:** use `/login/oauth/access_token` + `/user` + `/user/emails`. Se o provedor rejeitar PKCE, `usaPkce()` devolve `false`.
-- Cada provedor exige a sua própria URI de retorno (`…/social/<chave>/callback`).
+- **`id` precisa ser estável e único** (nunca e-mail, login ou apelido).
+- **`emailVerificado` precisa ser verdadeiro de verdade.** Se o provedor não garante e-mail verificado, devolva `false`: o login automático por e-mail é recusado (o vínculo pelo perfil continua valendo). Nunca marque `true` por padrão.
+- Se o provedor rejeitar PKCE, `usaPkce()` devolve `false`.
+- Nunca registre no log o corpo das respostas do provedor (podem ecoar `code` e segredo).
 
 ## Limitações atuais
 

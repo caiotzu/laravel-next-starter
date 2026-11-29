@@ -155,8 +155,8 @@ export function removeEmptyValues<T extends Record<string, unknown>>(obj: T) {
  *
  * Regras:
  *  - Com header Origin: precisa ser exatamente a origem de FRONTEND_URL.
- *  - Sem Origin: só aceita se o navegador declarar Sec-Fetch-Site: same-origin. Antes, a
- *    ausência do header liberava a requisição ("fail-open").
+ *  - Sem Origin: só aceita se o navegador declarar Sec-Fetch-Site: same-origin (a ausência
+ *    dos dois headers nunca libera a requisição: nada de "fail-open").
  *
  * Observação: chamadas manuais (curl/Postman) precisam enviar `Origin: <FRONTEND_URL>`.
  */

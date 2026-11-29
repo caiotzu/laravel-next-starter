@@ -1,5 +1,5 @@
 /**
- * TEST-005: UsuarioView (o "cartão" do usuário, Admin e Private) e os gráficos de evolução do
+ * UsuarioView (o "cartão" do usuário, Admin e Private) e os gráficos de evolução do
  * dashboard (estado vazio × com dados).
  */
 import { render, screen } from "@testing-library/react";

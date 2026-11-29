@@ -52,7 +52,7 @@ export function BannerFormCreate({
       return;
     }
 
-    // Ver item 2.1 do pedido: o formulário deve impedir o envio de um
+    // O formulário deve impedir o envio de um
     // botão incompleto — nome e URL são obrigatórios em TODOS os botões,
     // não só no primeiro. Isso não substitui a validação do backend
     // (mantida em CadastrarRequest), só evita uma viagem ao servidor

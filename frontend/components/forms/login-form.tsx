@@ -40,7 +40,6 @@ export function LoginForm({ className, onSubmit, fieldErrors, ...props }: LoginF
     await onSubmit?.(data)
   }
 
-  // Injeta erros do backend direto nos campos
   useEffect(() => {
     if (!fieldErrors) return
     Object.entries(fieldErrors).forEach(([field, messages]) => {
@@ -65,8 +64,6 @@ export function LoginForm({ className, onSubmit, fieldErrors, ...props }: LoginF
             Digite seu e-mail abaixo para entrar na sua conta
           </p>
         </div>
-
-        {/* Email */}
         <Field>
           <FieldLabel htmlFor="email">Email</FieldLabel>
           <Input
@@ -81,8 +78,6 @@ export function LoginForm({ className, onSubmit, fieldErrors, ...props }: LoginF
             </p>
           )}
         </Field>
-
-        {/* Senha com toggle */}
         <Field>
           <FieldLabel htmlFor="senha">Senha</FieldLabel>
           <InputGroup>

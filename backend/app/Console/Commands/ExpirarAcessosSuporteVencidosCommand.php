@@ -10,8 +10,8 @@ use App\Services\AcessoSuporteService;
  * Mesmo padrão do LimparSessoesExpiradasCommand (UsuarioSessao): mantém o
  * status gravado em `acessos_suporte` coerente com a expiração real, sem
  * depender de uma nova requisição (X-Acesso-Suporte-Id) para "descobrir"
- * que um acesso venceu — o que hoje só acontecia dentro de
- * AcessoSuporteService::validarAtiva().
+ * que um acesso venceu (AcessoSuporteService::validarAtiva() também faz
+ * essa checagem, mas só quando chega uma requisição).
  *
  * Ver AcessoSuporteService::expirarVencidos() para a regra em si; este
  * comando é só o agendamento (routes/console.php).

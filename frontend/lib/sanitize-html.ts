@@ -2,13 +2,13 @@ import DOMPurify from "dompurify";
 
 /**
  * Sanitização do HTML produzido pelo editor rich text (Tiptap) antes de exibi-lo com
- * `dangerouslySetInnerHTML` (SEC-008 / F-10).
+ * `dangerouslySetInnerHTML`.
  *
  * É uma ALLOWLIST FECHADA que espelha a do backend (`app/Support/HtmlSanitizer.php`): as mesmas
  * tags, nenhum atributo exceto `href`/`target`/`rel` em `<a>`, e links só `http`, `https`,
- * `mailto` e `tel`. Antes usava a configuração padrão do DOMPurify, que aceita `<img>`, `<svg>`,
- * `style`, `data-*`, `class`, `id` e URLs `data:`: mais superfície do que o editor produz. O
- * resultado mais restritivo também combina com a CSP (ver `lib/security/csp.ts`).
+ * `mailto` e `tel`. A configuração padrão do DOMPurify aceitaria `<img>`, `<svg>`, `style`,
+ * `data-*`, `class`, `id` e URLs `data:`: mais superfície do que o editor produz. O resultado
+ * mais restritivo também combina com a CSP (ver `lib/security/csp.ts`).
  */
 export const TAGS_PERMITIDAS = [
   "p", "br", "strong", "b", "em", "i", "u", "s", "del",

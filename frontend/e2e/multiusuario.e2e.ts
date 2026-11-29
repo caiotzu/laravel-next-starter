@@ -1,5 +1,5 @@
 /**
- * SEC-009 + vários usuários: cada pessoa (cada computador) tem a SUA sessão, o BFF representa
+ * cada pessoa (cada computador) tem a SUA sessão, o BFF representa
  * cada uma com o PRÓPRIO token e nenhuma interfere na outra. Cada `browser.newContext()` é um
  * computador diferente (cookies separados); o backend simulado registra o `Authorization`
  * recebido, então dá para provar QUEM o BFF representou em cada chamada.

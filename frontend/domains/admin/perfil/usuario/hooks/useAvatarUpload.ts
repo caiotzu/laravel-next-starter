@@ -72,7 +72,6 @@ export function useAvatarUpload(initialAvatar: string | null) {
         setAvatar(newAvatar);
         previousAvatarRef.current = newAvatar;
 
-        // Limpa preview temporário
         if (previewUrlRef.current) {
           URL.revokeObjectURL(previewUrlRef.current);
           previewUrlRef.current = null;
@@ -87,10 +86,8 @@ export function useAvatarUpload(initialAvatar: string | null) {
     },
 
     onError: (error) => {
-      // Reverte para avatar anterior
       setAvatar(previousAvatarRef.current);
 
-      // Limpa preview temporário
       if (previewUrlRef.current) {
         URL.revokeObjectURL(previewUrlRef.current);
         previewUrlRef.current = null;
@@ -129,10 +126,8 @@ export function useAvatarUpload(initialAvatar: string | null) {
 
     const file = e.target.files[0];
 
-    // Guarda avatar atual antes da tentativa
     previousAvatarRef.current = avatar;
 
-    // Preview temporário
     const previewUrl = URL.createObjectURL(file);
     previewUrlRef.current = previewUrl;
     setAvatar(previewUrl);

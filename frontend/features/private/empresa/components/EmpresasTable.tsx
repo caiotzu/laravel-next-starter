@@ -115,7 +115,6 @@ export function EmpresasTable({ data }: Props) {
                   </DropdownMenuTrigger>
 
                   <DropdownMenuContent align="end">
-                    {/* Visualizar */}
                     <PrivatePermissionGuard permission="private.empresa.visualizar" disableFallback={true}>
                       <DropdownMenuItem asChild>
                         <Link
@@ -127,8 +126,6 @@ export function EmpresasTable({ data }: Props) {
                         </Link>
                       </DropdownMenuItem>
                     </PrivatePermissionGuard>
-
-                    {/* Editar */}
                     {!empresa.deletedAt && (
                       <PrivatePermissionGuard permission="private.empresa.atualizar" disableFallback={true}>
                         <DropdownMenuItem asChild>

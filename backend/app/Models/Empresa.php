@@ -43,7 +43,6 @@ class Empresa extends Model
     protected static function booted()
     {
         static::creating(function ($model) {
-            // Garante que o status nunca seja nulo na criação
             if (!$model->status) {
                 $model->status = EmpresaStatus::PENDENTE;
             }

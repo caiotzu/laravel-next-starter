@@ -189,9 +189,9 @@ class BannerService
      * Consulta ÚNICA usada pelo Private: retorna somente os banners
      * elegíveis PARA AGORA e PARA ESTE CONTEXTO, já com imagens e links
      * carregados (evita N+1 e uma segunda viagem ao backend só para
-     * imagens — ver item 12 do pedido). O backend é a única fonte de
-     * verdade sobre elegibilidade (ver item 11): status, período e
-     * direcionamento são todos resolvidos aqui, nunca no cliente.
+     * imagens). O backend é a única fonte de verdade sobre elegibilidade:
+     * status, período e direcionamento são todos resolvidos aqui, nunca
+     * no cliente.
      */
     public function disponiveisPara(EntidadeTipoChave $contexto): \Illuminate\Support\Collection
     {
@@ -352,7 +352,6 @@ class BannerService
             );
         }
 
-        // Remove as que não vieram mais na lista.
         foreach ($imagensAtuais as $imagemAtual) {
             if (! in_array($imagemAtual->id, $idsRecebidos, true)) {
                 $this->arquivos->delete(ArquivoVisibilidade::PUBLICO, $imagemAtual->getRawOriginal('caminho'));

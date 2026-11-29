@@ -41,22 +41,15 @@ export function GruposTableSkeleton() {
               key={index}
               className="border-b last:border-0 even:bg-muted/20"
             >
-              {/* Descrição */}
               <TableCell>
                 <Skeleton className="h-4 w-56" />
               </TableCell>
-
-              {/* Criado em */}
               <TableCell className="text-center">
                 <Skeleton className="h-4 w-40 mx-auto" />
               </TableCell>
-
-              {/* Status */}
               <TableCell className="text-center">
                 <Skeleton className="h-6 w-20 mx-auto rounded-full" />
               </TableCell>
-
-              {/* Ações */}
               <TableCell className="text-right">
                 <Skeleton className="h-8 w-8 rounded-md ml-auto" />
               </TableCell>

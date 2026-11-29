@@ -169,7 +169,6 @@ export default function Page() {
             />
             
             <AdminPermissionGuard 
-              // permission="admin.grupo.atualizar"
               permissions={[
                 "admin.grupo.atualizar",
                 "admin.grupo.sincronizar_permissao",

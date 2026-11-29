@@ -125,9 +125,9 @@ function LoginPageConteudo() {
       }
 
       // Se não tem 2FA, login já foi feito e cookie já foi setado.
-      // Marca o exato momento do login (ver item 1 do pedido): é isso
-      // que permite ao Banner (ver banner-provider.tsx) diferenciar um
-      // login novo de um simples reload/remontagem/navegação.
+      // Marca o exato momento do login: é isso que permite ao Banner
+      // (ver banner-provider.tsx) diferenciar um login novo de um simples
+      // reload/remontagem/navegação.
       marcarNovoLogin("admin")
       router.push("/admin/home")
 

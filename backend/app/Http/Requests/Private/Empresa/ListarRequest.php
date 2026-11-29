@@ -58,7 +58,6 @@ class ListarRequest extends FormRequest
             'matriz_id' => [
                 'nullable',
                 'uuid',
-                // Rule::exists('empresas', 'id')
                 Rule::exists('empresas', 'id')->where(function ($query) {
                     // Escopo efetivo (considera o modo de suporte): fonte da verdade em EscopoEntidadeService.
                     $query->where('grupo_empresa_id', app(EscopoEntidadeService::class)->atual()->entidadeId);

@@ -98,12 +98,10 @@ export function PerfilTabContent({ user }: PerfilTabContentProps) {
           return;
         }
 
-        // Erro de regra de negócio
         if (apiErrors.business) {
           setBackendErrors(apiErrors.business);
         }
 
-        // Erros de validação
         Object.entries(apiErrors).forEach(([field, messages]) => {
           if (!messages || field === "business") return;
 
@@ -137,8 +135,6 @@ export function PerfilTabContent({ user }: PerfilTabContentProps) {
           )}
 
           <div className="grid grid-cols-12 gap-6">
-
-            {/* Nome */}
             <div className="col-span-12 md:col-span-6 space-y-2">
               <Label htmlFor="nome">
                 Nome <span className="text-red-600">*</span>
@@ -158,8 +154,6 @@ export function PerfilTabContent({ user }: PerfilTabContentProps) {
                 </p>
               )}
             </div>
-
-            {/* Email */}
             <div className="col-span-12 md:col-span-6 space-y-2">
               <Label htmlFor="email">
                 E-mail <span className="text-red-600">*</span>

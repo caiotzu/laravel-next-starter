@@ -29,9 +29,8 @@ use App\Enums\EmpresaEnderecoTipo;
 
 /**
  * Cobre a centralização de escopo por entidade (EscopoEntidadeService) nos
- * três Services que antes duplicavam aplicarEscopoEntidade() — EmpresaService,
- * EmpresaContatoService, EmpresaEnderecoService — e a correção do bug em
- * Grupo::booted().
+ * Services EmpresaService, EmpresaContatoService e EmpresaEnderecoService, e o
+ * comportamento de Grupo::booted().
  *
  * Segue exatamente o mesmo padrão de cenário/autenticação já usado em
  * tests/Feature/AcessoSuporteTest.php (dois "clientes" — A e B — isolados

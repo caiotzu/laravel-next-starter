@@ -64,10 +64,9 @@ export function CaixaMensagensSheet({ open, onOpenChange }: Props) {
   // que alimenta o sino).
   const totalNaoLidas = useCaixaMensagemContador();
 
-  // Mesmo ajuste do Private (ver MensagensSheet.tsx): força revalidar o
-  // contador assim que o painel abre, em vez de esperar o próximo ciclo de
-  // polling (até 60s) — evita a mensagem aparecer na lista sem o badge do
-  // sino refletir isso até um reload.
+  // Força revalidar o contador assim que o painel abre, em vez de esperar o
+  // próximo ciclo de polling (até 60s) — evita a mensagem aparecer na lista
+  // sem o badge do sino refletir isso até um reload.
   useEffect(() => {
     if (open) {
       queryClient.invalidateQueries({

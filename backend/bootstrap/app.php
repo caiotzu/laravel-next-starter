@@ -42,8 +42,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (Throwable $e, $request) {
 
             if ($request->is('api/*')) {
-                // dd('Erro', $e);
-
                 // Validação de formulário (campos)
                 if ($e instanceof ValidationException) {
                     return response()->json([
@@ -104,7 +102,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
                 // Exception geral
                 //
-                // SEC-008 / F-08: muitas exceções de bibliotecas estendem RuntimeException (Flysystem,
+                // muitas exceções de bibliotecas estendem RuntimeException (Flysystem,
                 // PDO, Redis...) e trazem caminhos de disco, hosts e trechos de SQL na mensagem. Em
                 // produção a mensagem original NUNCA vai ao cliente (continua indo para o log); fora
                 // de produção ela aparece para facilitar o desenvolvimento.

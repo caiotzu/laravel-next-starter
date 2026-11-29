@@ -1,7 +1,7 @@
 /**
  * NavMain (menu lateral): abre automaticamente o menu que contém a rota ativa, e o mantém
  * aberto depois. Garante o comportamento preservado na troca do useEffect por ajuste de estado
- * durante a renderização (FRONT-003). Roda para os dois contextos (Admin e Private).
+ * durante a renderização. Roda para os dois contextos (Admin e Private).
  */
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

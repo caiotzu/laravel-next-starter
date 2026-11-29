@@ -1,9 +1,8 @@
 <?php
 
 /**
- * Cobertura do fluxo de autenticação (Admin e Private) que hoje não possui
- * nenhum teste automatizado: login + 2FA, primeiro acesso, esqueceu/redefinir
- * senha, refresh, logout e /me.
+ * Cobertura do fluxo de autenticação (Admin e Private): login + 2FA, primeiro
+ * acesso, esqueceu/redefinir senha, refresh, logout e /me.
  *
  * Cada teste é executado para as duas audiências (admin e private) a partir
  * dos mesmos helpers, já que Admin\AuthController e Private\AuthController

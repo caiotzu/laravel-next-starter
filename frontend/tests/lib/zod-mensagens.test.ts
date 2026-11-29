@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "@/lib/zod";
 
 /**
- * FRONT-005: nenhuma mensagem de validação pode chegar ao usuário em inglês. O zod só usa a
+ * nenhuma mensagem de validação pode chegar ao usuário em inglês. O zod só usa a
  * mensagem padrão quando o schema não define a própria, e é isso que este arquivo cobre.
  */
 function mensagens(schema: z.ZodType, valor: unknown): Record<string, string> {
@@ -16,7 +16,7 @@ function mensagens(schema: z.ZodType, valor: unknown): Record<string, string> {
 
 const ingles = /invalid|expected|received|too small|too big|must|required/i;
 
-describe("lib/zod — mensagens padrão em português (FRONT-005)", () => {
+describe("lib/zod — mensagens padrão em português", () => {
   const schema = z.object({
     nome: z.string().min(3),
     idade: z.number().min(18).max(120),

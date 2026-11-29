@@ -1,5 +1,5 @@
 /**
- * TEST-005: EmpresaContatosTab (Admin e Private). Lista, cadastro, edição e exclusão de contatos
+ * EmpresaContatosTab (Admin e Private). Lista, cadastro, edição e exclusão de contatos
  * (telefone com máscara / e-mail), validação do Zod, permissões e erros do backend.
  */
 import type { ReactNode } from "react";

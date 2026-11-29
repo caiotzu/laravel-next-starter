@@ -3915,6 +3915,205 @@
                 ]
             }
         },
+        "/perfil/login-social": {
+            "get": {
+                "tags": [
+                    "Private"
+                ],
+                "summary": "Private — Listar contas de login social do perfil",
+                "description": "Lista os provedores de login social disponíveis e se o usuário autenticado já vinculou a sua conta em cada um. Inclui vínculos de provedores hoje desativados (só podem ser removidos).",
+                "operationId": "16eac0573ed82d181d90f7fd2b9d6be2",
+                "responses": {
+                    "200": {
+                        "description": "Provedores e vínculos.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VinculoSocial"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/perfil/login-social/{provedor}/vincular/iniciar": {
+            "post": {
+                "tags": [
+                    "Private"
+                ],
+                "summary": "Private — Iniciar vínculo de conta social",
+                "description": "Confere a senha atual e devolve a URL de autorização do provedor. O state fica preso ao usuário autenticado e ao navegador (binding).",
+                "operationId": "45925e447317fe675dbf8c5ca44c2a51",
+                "parameters": [
+                    {
+                        "name": "provedor",
+                        "in": "path",
+                        "description": "Chave do provedor (ex.: google).",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginSocialVincularIniciarRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "URL de autorização.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/LoginSocialIniciarResponse"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/BusinessError"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/BusinessError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/perfil/login-social/{provedor}/vincular/callback": {
+            "post": {
+                "tags": [
+                    "Private"
+                ],
+                "summary": "Private — Concluir vínculo de conta social",
+                "description": "Valida state/binding (do usuário autenticado), troca o code pela identidade do provedor e a associa ao usuário. O e-mail da conta social não precisa ser o do cadastro nem estar verificado; uma conta do provedor só pode pertencer a um usuário.",
+                "operationId": "750c63080d740187f6d0754f4f2e6e3e",
+                "parameters": [
+                    {
+                        "name": "provedor",
+                        "in": "path",
+                        "description": "Chave do provedor (ex.: google).",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginSocialCallbackRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Conta vinculada.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VinculoSocial"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/perfil/login-social/{provedor}": {
+            "delete": {
+                "tags": [
+                    "Private"
+                ],
+                "summary": "Private — Desvincular conta social",
+                "description": "Remove o vínculo do usuário autenticado com o provedor. O login por e-mail e senha não é afetado.",
+                "operationId": "5ae133f2f329189674c5fc50dda36993",
+                "parameters": [
+                    {
+                        "name": "provedor",
+                        "in": "path",
+                        "description": "Chave do provedor (ex.: google).",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/NoContent"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/permissoes": {
             "get": {
                 "tags": [
@@ -5010,6 +5209,61 @@
                     },
                     "binding": {
                         "description": "Mesmo valor enviado em /iniciar.",
+                        "type": "string",
+                        "maxLength": 128,
+                        "minLength": 32
+                    }
+                },
+                "type": "object"
+            },
+            "VinculoSocial": {
+                "properties": {
+                    "chave": {
+                        "type": "string",
+                        "example": "google"
+                    },
+                    "nome": {
+                        "type": "string",
+                        "example": "Google"
+                    },
+                    "disponivel": {
+                        "description": "Provedor ativo e configurado. Se false, o vínculo só pode ser removido.",
+                        "type": "boolean"
+                    },
+                    "vinculado": {
+                        "type": "boolean"
+                    },
+                    "email": {
+                        "description": "E-mail da conta no provedor (informativo).",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "vinculado_em": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "ultimo_login_em": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "LoginSocialVincularIniciarRequestBody": {
+                "required": [
+                    "senha",
+                    "binding"
+                ],
+                "properties": {
+                    "senha": {
+                        "description": "Senha atual do usuário (confirmação).",
+                        "type": "string",
+                        "format": "password"
+                    },
+                    "binding": {
+                        "description": "Valor aleatório gerado pelo BFF (também guardado em cookie httpOnly).",
                         "type": "string",
                         "maxLength": 128,
                         "minLength": 32

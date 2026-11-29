@@ -51,11 +51,10 @@ export function NavUser({
     } catch (error) {
       console.error("Erro ao fazer logout:", error)
     } finally {
-      // Mesmo fix do Admin (ver app/admin/_components/layouts/nav-user.tsx):
-      // o QueryClient é único para toda a SPA e sobrevive à navegação
-      // client-side entre logout/login — limpa aqui, no momento exato em
-      // que a identidade muda, para o próximo usuário não herdar cache do
-      // anterior.
+      // O QueryClient é único para toda a SPA e sobrevive à navegação
+      // client-side entre logout/login: limpa aqui, no momento exato em
+      // que a identidade muda, para o próximo usuário não herdar o cache
+      // do anterior.
       queryClient.clear();
       router.push("/")
     }
@@ -111,21 +110,6 @@ export function NavUser({
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            {/* <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <BadgeCheck />
-                Account
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <CreditCard />
-                Billing
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Bell />
-                Notifications
-              </DropdownMenuItem>
-            </DropdownMenuGroup> */}
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut />

@@ -40,7 +40,7 @@ const FILTRO_PARA_LIDA: Record<FiltroMensagem, boolean | undefined> = {
 /**
  * Carrega as mensagens sob demanda conforme o usuário rola o painel
  * (infinite scroll) em vez de buscar um lote fixo inteiro de uma vez — o
- * filtro Todas/Não lidas/Lidas agora é resolvido pelo backend (parâmetro
+ * filtro Todas/Não lidas/Lidas é resolvido pelo backend (parâmetro
  * `lida`), então trocar de aba gera uma nova lista paginada do zero, em vez
  * de recortar em memória um snapshot que pode nem conter os itens da aba.
  */
@@ -60,10 +60,9 @@ export function MensagensSheet({ open, onOpenChange }: Props) {
   const mensagens = data?.pages.flatMap((pagina) => pagina.data) ?? [];
 
   // Contador dedicado (independe de quantas mensagens já foram carregadas
-  // na rolagem), evitando que "Marcar todas como lidas" suma/apareça de
-  // forma inconsistente com o que ainda não foi rolado até o fim. Vem do
-  // provider persistente (mesma instância que alimenta o sino), não de uma
-  // nova chamada à query.
+  // na rolagem): "Marcar todas como lidas" não pode sumir/aparecer conforme
+  // o que já foi rolado. Vem do provider persistente (mesma instância que
+  // alimenta o sino), não de uma nova chamada à query.
   const totalNaoLidas = useMensagemContador();
 
   // O contador do provider tem staleTime de 30s/polling de 60s — dentro
@@ -71,8 +70,8 @@ export function MensagensSheet({ open, onOpenChange }: Props) {
   // buscada do zero sempre que o painel abre) sem que o badge do sino
   // tenha sido atualizado ainda. Ao abrir o painel, força uma revalidação
   // imediata do contador em vez de esperar o próximo ciclo de polling —
-  // sem isso, o usuário via a mensagem na lista mas o número do sino só
-  // corrigia sozinho até 60s depois (ou nunca, se navegasse antes disso).
+  // senão o usuário veria a mensagem na lista com o número do sino defasado
+  // por até 60s (ou até um reload, se navegasse antes disso).
   useEffect(() => {
     if (open) {
       queryClient.invalidateQueries({

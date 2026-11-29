@@ -200,7 +200,7 @@ class UsuarioRepository
      */
     public function listarAdministradoresComPermissao(?string $busca, array $chavesDePermissao, int $limite = 20): Collection
     {
-        // `%`, `_` e `\` da busca são texto, não curingas (SEC-008 / F-05): sem isto, `%%%`
+        // `%`, `_` e `\` da busca são texto, não curingas: sem isto, `%%%`
         // listava todos os administradores. O ILIKE do PostgreSQL usa `\` como escape padrão.
         $termo = ($busca !== null && $busca !== '')
             ? '%'.addcslashes($busca, '%_\\').'%'

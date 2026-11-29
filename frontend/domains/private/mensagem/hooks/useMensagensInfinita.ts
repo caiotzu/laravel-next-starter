@@ -15,8 +15,8 @@ interface Params {
  * Carregamento incremental (infinite scroll) da caixa de mensagens — mais
  * adequado que paginação tradicional aqui, já que a listagem vive dentro de
  * um Sheet/painel rolável (não uma página com controles de página). O
- * filtro `lida` agora é resolvido pelo backend (ver Global\MensagemController
- * ::listar), em vez de buscar um lote fixo e filtrar em memória — a troca de
+ * filtro `lida` é resolvido pelo backend (ver Global\MensagemController
+ * ::listar), sem buscar um lote fixo e filtrar em memória — a troca de
  * aba (Todas/Não lidas/Lidas) gera uma nova query encadeada (nova
  * queryKey), reiniciando do zero, do jeito que o próprio useInfiniteQuery
  * já lida nativamente sem código extra de "reset".

@@ -1,5 +1,5 @@
 /**
- * FRONT-006: ao trocar a foto do perfil, a foto da sidebar (que lê o cache do usuário logado,
+ * ao trocar a foto do perfil, a foto da sidebar (que lê o cache do usuário logado,
  * `["userAdmin"]` / `["userPrivate"]`) precisa mudar junto.
  *
  * O backend devolve o usuário embrulhado em `data` (UsuarioResource), e o proxy do BFF repassa

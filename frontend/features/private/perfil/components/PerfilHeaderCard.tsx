@@ -29,8 +29,6 @@ export function PerfilHeaderCard({ user }: Props) {
       }`}
     >
       <div className="flex flex-col md:flex-row items-center md:items-start gap-10 p-8">
-        
-        {/* Avatar */}
         <div className="relative group">
           <div className="relative">
             <Avatar className="h-28 w-28 transition-all duration-300 group-hover:scale-105">
@@ -39,8 +37,6 @@ export function PerfilHeaderCard({ user }: Props) {
                 <User className="h-12 w-12" />
               </AvatarFallback>
             </Avatar>
-
-            {/* Overlay loading */}
             {uploading && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full backdrop-blur-sm">
                 <div className="h-6 w-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -64,8 +60,6 @@ export function PerfilHeaderCard({ user }: Props) {
             disabled={uploading}
           />
         </div>
-
-        {/* Informações */}
         <div className="flex-1 w-full space-y-6">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight">

@@ -20,6 +20,7 @@ use App\DTO\AutenticacaoSocial\IdentidadeSocialDTO;
 use App\Exceptions\BusinessException;
 
 use App\Enums\EntidadeTipo;
+use App\Enums\LimiteAutenticacao;
 
 /**
  * Login social (Google, e futuros provedores) — fluxo authorization code + PKCE.
@@ -44,8 +45,6 @@ use App\Enums\EntidadeTipo;
 class AutenticacaoSocialService
 {
     private const TTL_STATE_MINUTOS = 10;
-    private const LIMITE_FALHAS_POR_IP = 30;
-    private const LIMITE_FALHAS_SENHA_VINCULO = 5;
 
     private const FINALIDADE_LOGIN = 'login';
     private const FINALIDADE_VINCULO = 'vinculo';
@@ -96,14 +95,14 @@ class AutenticacaoSocialService
     ): Usuario {
         $chaveIp = 'login-social:ip:' . $ip;
 
-        if (RateLimiter::tooManyAttempts($chaveIp, self::LIMITE_FALHAS_POR_IP)) {
+        if (RateLimiter::tooManyAttempts($chaveIp, LimiteAutenticacao::LOGIN_SOCIAL_FALHAS_POR_IP->limite())) {
             throw new BusinessException('Muitas tentativas de login. Tente novamente em alguns minutos.', 0, 429);
         }
 
         try {
             return $this->concluirSemLimite($provedor, $tipo, $codigo, $state, $binding);
         } catch (BusinessException $e) {
-            RateLimiter::hit($chaveIp, 300);
+            RateLimiter::hit($chaveIp, LimiteAutenticacao::JANELA_SEGUNDOS);
 
             throw $e;
         }
@@ -118,10 +117,6 @@ class AutenticacaoSocialService
             $this->redirectUri($tipo, $provedor),
             $registro['verifier'],
         );
-
-        if (! $identidade->emailVerificado) {
-            $this->recusar('email_nao_verificado', $identidade);
-        }
 
         return $this->resolverUsuario($identidade, $tipo);
     }
@@ -170,12 +165,12 @@ class AutenticacaoSocialService
 
         $chave = 'vinculo-social:senha:' . $usuario->id;
 
-        if (RateLimiter::tooManyAttempts($chave, self::LIMITE_FALHAS_SENHA_VINCULO)) {
+        if (RateLimiter::tooManyAttempts($chave, LimiteAutenticacao::VINCULO_SOCIAL_FALHAS_SENHA->limite())) {
             throw new BusinessException('Muitas tentativas. Tente novamente em alguns minutos.', 0, 429);
         }
 
         if (! Hash::check($senha, (string) $usuario->senha)) {
-            RateLimiter::hit($chave, 300);
+            RateLimiter::hit($chave, LimiteAutenticacao::JANELA_SEGUNDOS);
 
             throw new BusinessException('A senha está incorreta.', 0, 422);
         }
@@ -195,8 +190,9 @@ class AutenticacaoSocialService
 
     /**
      * Vínculo, passo 2: o retorno do provedor associa a conta ao usuário AUTENTICADO. O e-mail da
-     * conta social não precisa ser o do cadastro (o usuário provou as duas coisas), mas precisa
-     * estar verificado no provedor.
+     * conta social não precisa ser o do cadastro nem estar verificado: o usuário provou as duas
+     * contas (sessão + senha, e o login no provedor) e a conta é identificada pelo ID estável do
+     * provedor, nunca pelo e-mail.
      *
      * @throws BusinessException
      */
@@ -219,10 +215,6 @@ class AutenticacaoSocialService
         );
 
         $nome = $this->nomeDoProvedor($provedor);
-
-        if (! $identidade->emailVerificado) {
-            throw new BusinessException("O e-mail da conta {$nome} não está verificado. Verifique-o no {$nome} e tente novamente.", 0, 422);
-        }
 
         $existente = UsuarioIdentidadeSocial::where('provedor', $identidade->provedor)
             ->where('provedor_usuario_id', $identidade->id)
@@ -369,7 +361,12 @@ class AutenticacaoSocialService
             return $usuario;
         }
 
-        // Primeiro login com esta conta: só vincula a um usuário que JÁ existe.
+        // Primeiro login com esta conta: a ÚNICA ligação com o cadastro é o e-mail, então ele precisa
+        // ser verificado no provedor. Só vincula a um usuário que JÁ existe.
+        if (! $identidade->emailVerificado) {
+            $this->recusar('email_nao_verificado', $identidade);
+        }
+
         $usuario = $this->usuarioService->obterUsuarioAtivoPorEmail(Str::lower($identidade->email), $tipo);
 
         if (! $usuario) {

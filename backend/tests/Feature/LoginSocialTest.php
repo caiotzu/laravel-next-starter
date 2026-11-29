@@ -559,7 +559,7 @@ foreach ([EntidadeTipo::ADMIN->value, EntidadeTipo::PRIVATE->value] as $entidade
         expect(UsuarioIdentidadeSocial::where('usuario_id', $b->id)->count())->toBe(0);
     });
 
-    test("[{$entidade}] perfil: e-mail não verificado no provedor é recusado", function () use ($entidade) {
+    test("[{$entidade}] perfil: vincular não exige e-mail verificado, e depois o login entra pelo ID da conta", function () use ($entidade) {
         $c = social26Cenario($entidade);
         social26Configurar();
         $usuario = social26Usuario($c['grupo'], "pessoa.{$entidade}@exemplo.com");
@@ -567,9 +567,12 @@ foreach ([EntidadeTipo::ADMIN->value, EntidadeTipo::PRIVATE->value] as $entidade
 
         social26FakeGoogle('sub-1', 'a@gmail.com', verificado: false);
 
-        social26VincularCallback($this, $c['base'], $token, social26VincularIniciar($this, $c['base'], $token))->assertStatus(422);
+        social26VincularCallback($this, $c['base'], $token, social26VincularIniciar($this, $c['base'], $token))->assertOk();
 
-        expect(UsuarioIdentidadeSocial::count())->toBe(0);
+        expect(UsuarioIdentidadeSocial::count())->toBe(1);
+
+        // Já vinculado: entra pelo `sub`, mesmo com o e-mail não verificado.
+        social26Callback($this, $c['base'], social26Iniciar($this, $c['base']))->assertOk();
     });
 
     test("[{$entidade}] perfil: state de login não serve para vincular, nem o de vínculo para login", function () use ($entidade) {
@@ -709,4 +712,347 @@ test('login (e-mail e senha) e 2FA seguem emitindo o mesmo JWT após a unificaç
     expect($resposta->json('data.2fa_enable'))->toBeFalse();
     expect($resposta->json('data.token'))->not->toBeEmpty();
     expect($resposta->json('data.expires_in'))->toBeInt()->toBeGreaterThan(0);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Provedores Microsoft e GitHub
+|--------------------------------------------------------------------------
+| O fluxo (state, PKCE, vínculo, 2FA, áreas) é o mesmo do Google e já é coberto acima; aqui entram
+| só as regras próprias de cada provedor.
+*/
+
+const SOCIAL26_TENANT_PESSOAL = '9188040d-6c67-4c5b-b112-36a3b9e6e1b8';
+const SOCIAL26_TENANT_EMPRESA = '11111111-2222-3333-4444-555555555555';
+const SOCIAL26_TENANT_ATACANTE = '99999999-8888-7777-6666-555555555555';
+
+function social26ConfigurarProvedor(string $chave, bool $ativo = true): void
+{
+    config([
+        "api.autenticacao_social.provedores.{$chave}.ativo" => $ativo,
+        "services.{$chave}.client_id" => "{$chave}-client-id",
+        "services.{$chave}.client_secret" => "{$chave}-client-secret",
+        'app.url_frontend' => 'http://localhost:3000',
+    ]);
+}
+
+function social26IniciarProvedor($teste, string $base, string $provedor): array
+{
+    $url = $teste->postJson("{$base}/login/social/{$provedor}/iniciar", ['binding' => SOCIAL26_BINDING])
+        ->assertOk()
+        ->json('data.url');
+
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+    return ['url' => $url, 'query' => $query, 'state' => $query['state']];
+}
+
+function social26CallbackProvedor($teste, string $base, string $provedor, string $state)
+{
+    return $teste->postJson("{$base}/login/social/{$provedor}/callback", [
+        'codigo' => 'codigo-de-autorizacao',
+        'state' => $state,
+        'binding' => SOCIAL26_BINDING,
+    ]);
+}
+
+function social26IdTokenMicrosoft(array $claims): string
+{
+    $b64 = fn (array $dados) => rtrim(strtr(base64_encode(json_encode($dados)), '+/', '-_'), '=');
+
+    return $b64(['alg' => 'RS256', 'typ' => 'JWT']) . '.' . $b64($claims) . '.assinatura';
+}
+
+function social26FakeMicrosoft(array $sobrescrever = [], string $tid = SOCIAL26_TENANT_PESSOAL, int $status = 200): void
+{
+    $claims = array_merge([
+        'iss' => "https://login.microsoftonline.com/{$tid}/v2.0",
+        'aud' => 'microsoft-client-id',
+        'exp' => time() + 3600,
+        'tid' => $tid,
+        'oid' => 'oid-da-pessoa',
+        'sub' => 'sub-pairwise',
+        'email' => 'pessoa@outlook.com',
+        'name' => 'Pessoa Microsoft',
+    ], $sobrescrever);
+
+    Http::swap(new \Illuminate\Http\Client\Factory());
+
+    Http::fake([
+        'login.microsoftonline.com/*' => $status === 200
+            ? Http::response(['id_token' => social26IdTokenMicrosoft($claims), 'access_token' => 'x'])
+            : Http::response(['error' => 'invalid_grant'], $status),
+    ]);
+}
+
+function social26FakeGitHub(array $emails, array $usuario = [], array $token = ['access_token' => 'gho_token']): void
+{
+    Http::swap(new \Illuminate\Http\Client\Factory());
+
+    Http::fake([
+        'github.com/login/oauth/access_token' => Http::response($token),
+        'https://api.github.com/user' => Http::response(array_merge(['id' => 4242, 'login' => 'pessoa-dev', 'name' => 'Pessoa Dev'], $usuario)),
+        'https://api.github.com/user/emails' => Http::response($emails),
+    ]);
+}
+
+test('lista Microsoft e GitHub só quando cada um está ativo e com credenciais', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+
+    social26ConfigurarProvedor('microsoft');
+    $this->getJson("{$c['base']}/login/social/provedores")
+        ->assertJsonPath('data.provedores.0.chave', 'microsoft')
+        ->assertJsonPath('data.provedores.0.nome', 'Microsoft')
+        ->assertJsonCount(1, 'data.provedores');
+
+    social26ConfigurarProvedor('github');
+    $this->getJson("{$c['base']}/login/social/provedores")
+        ->assertJsonPath('data.provedores.1.chave', 'github')
+        ->assertJsonPath('data.provedores.1.nome', 'GitHub')
+        ->assertJsonCount(2, 'data.provedores');
+
+    social26ConfigurarProvedor('github', ativo: false);
+    $this->getJson("{$c['base']}/login/social/provedores")->assertJsonCount(1, 'data.provedores');
+});
+
+/*
+ | Microsoft
+ */
+
+test('microsoft: a URL de autorização usa o tenant configurado, PKCE e o retorno no frontend', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('microsoft');
+
+    $r = social26IniciarProvedor($this, $c['base'], 'microsoft');
+
+    expect($r['url'])->toStartWith('https://login.microsoftonline.com/common/oauth2/v2.0/authorize?');
+    expect($r['query']['client_id'])->toBe('microsoft-client-id');
+    expect($r['query']['redirect_uri'])->toBe('http://localhost:3000/api/auth/admin/social/microsoft/callback');
+    expect($r['query']['code_challenge_method'])->toBe('S256');
+    expect($r['query']['scope'])->toBe('openid profile email');
+    expect($r['url'])->not->toContain('client-secret');
+
+    config(['services.microsoft.tenant' => SOCIAL26_TENANT_EMPRESA]);
+
+    expect(social26IniciarProvedor($this, $c['base'], 'microsoft')['url'])
+        ->toStartWith('https://login.microsoftonline.com/' . SOCIAL26_TENANT_EMPRESA . '/oauth2/v2.0/authorize?');
+});
+
+test('microsoft: conta pessoal (Outlook) de usuário cadastrado entra e o vínculo usa tid + oid', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('microsoft');
+    $usuario = social26Usuario($c['grupo'], 'pessoa@outlook.com');
+
+    social26FakeMicrosoft(['email' => 'Pessoa@Outlook.com']);
+
+    $state = social26IniciarProvedor($this, $c['base'], 'microsoft')['state'];
+    $resposta = social26CallbackProvedor($this, $c['base'], 'microsoft', $state)->assertOk();
+
+    expect($resposta->json('data.token'))->not->toBeEmpty();
+
+    $vinculo = UsuarioIdentidadeSocial::where('provedor', 'microsoft')->first();
+    expect($vinculo->usuario_id)->toBe($usuario->id);
+    expect($vinculo->provedor_usuario_id)->toBe(SOCIAL26_TENANT_PESSOAL . '.oid-da-pessoa');
+});
+
+test('microsoft: conta corporativa SEM xms_edov não entra pelo e-mail; COM xms_edov entra', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('microsoft');
+    social26Usuario($c['grupo'], 'pessoa@empresa.com');
+
+    social26FakeMicrosoft(['email' => 'pessoa@empresa.com'], SOCIAL26_TENANT_EMPRESA);
+    social26CallbackProvedor($this, $c['base'], 'microsoft', social26IniciarProvedor($this, $c['base'], 'microsoft')['state'])
+        ->assertStatus(401);
+
+    social26FakeMicrosoft(['email' => 'pessoa@empresa.com', 'xms_edov' => true], SOCIAL26_TENANT_EMPRESA);
+    social26CallbackProvedor($this, $c['base'], 'microsoft', social26IniciarProvedor($this, $c['base'], 'microsoft')['state'])
+        ->assertOk();
+
+    expect(UsuarioIdentidadeSocial::count())->toBe(1);
+});
+
+test('microsoft: um tenant de terceiro com o e-mail de um usuário vinculado NÃO assume a conta (nOAuth)', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('microsoft');
+    social26Usuario($c['grupo'], 'vitima@empresa.com');
+
+    // A vítima entra com a conta legítima e o vínculo é criado.
+    social26FakeMicrosoft(['email' => 'vitima@empresa.com', 'xms_edov' => true, 'oid' => 'oid-vitima'], SOCIAL26_TENANT_EMPRESA);
+    social26CallbackProvedor($this, $c['base'], 'microsoft', social26IniciarProvedor($this, $c['base'], 'microsoft')['state'])->assertOk();
+
+    // Um atacante, em outro tenant, põe o e-mail da vítima no próprio perfil (e até o xms_edov).
+    social26FakeMicrosoft(['email' => 'vitima@empresa.com', 'xms_edov' => true, 'oid' => 'oid-atacante'], SOCIAL26_TENANT_ATACANTE);
+    social26CallbackProvedor($this, $c['base'], 'microsoft', social26IniciarProvedor($this, $c['base'], 'microsoft')['state'])
+        ->assertStatus(401);
+
+    expect(UsuarioIdentidadeSocial::count())->toBe(1);
+});
+
+test('microsoft: o vínculo pelo perfil funciona com conta corporativa sem xms_edov e o login depois entra pelo ID', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('microsoft');
+    $usuario = social26Usuario($c['grupo'], 'pessoa@empresa.com');
+    $token = social26Token($this, $c['base'], $usuario->email);
+
+    social26FakeMicrosoft(['email' => 'outro.email@dominio-qualquer.com'], SOCIAL26_TENANT_EMPRESA);
+
+    $url = social26Autenticado($this, $token)
+        ->postJson("{$c['base']}/perfil/login-social/microsoft/vincular/iniciar", ['senha' => 'Senha123@', 'binding' => SOCIAL26_BINDING])
+        ->assertOk()->json('data.url');
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+
+    social26Autenticado($this, $token)
+        ->postJson("{$c['base']}/perfil/login-social/microsoft/vincular/callback", ['codigo' => 'c', 'state' => $q['state'], 'binding' => SOCIAL26_BINDING])
+        ->assertOk()
+        ->assertJsonPath('data.vinculado', true);
+
+    social26CallbackProvedor($this, $c['base'], 'microsoft', social26IniciarProvedor($this, $c['base'], 'microsoft')['state'])
+        ->assertOk();
+});
+
+test('microsoft: id_token com emissor, audiência, validade ou tenant inválidos é recusado', function (array $claims, string $tid) {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('microsoft');
+    config(['services.microsoft.tenant' => SOCIAL26_TENANT_EMPRESA]);
+    social26Usuario($c['grupo'], 'pessoa@outlook.com');
+
+    social26FakeMicrosoft($claims, $tid);
+
+    $resposta = social26CallbackProvedor($this, $c['base'], 'microsoft', social26IniciarProvedor($this, $c['base'], 'microsoft')['state']);
+
+    $resposta->assertStatus(422);
+    expect($resposta->getContent())->not->toContain('id_token');
+    expect(UsuarioIdentidadeSocial::count())->toBe(0);
+})->with([
+    'audiência de outro app' => [['aud' => 'outro-client-id', 'xms_edov' => true], SOCIAL26_TENANT_EMPRESA],
+    'emissor que não bate com o tid' => [['iss' => 'https://login.microsoftonline.com/outro/v2.0', 'xms_edov' => true], SOCIAL26_TENANT_EMPRESA],
+    'token expirado' => [['exp' => 1000, 'xms_edov' => true], SOCIAL26_TENANT_EMPRESA],
+    'sem oid' => [['oid' => '', 'xms_edov' => true], SOCIAL26_TENANT_EMPRESA],
+    'tenant diferente do configurado' => [['xms_edov' => true], SOCIAL26_TENANT_ATACANTE],
+]);
+
+test('microsoft: falha do endpoint de token é recusada sem expor detalhes', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('microsoft');
+
+    social26FakeMicrosoft(status: 400);
+
+    $resposta = social26CallbackProvedor($this, $c['base'], 'microsoft', social26IniciarProvedor($this, $c['base'], 'microsoft')['state'])
+        ->assertStatus(422);
+
+    expect($resposta->getContent())->not->toContain('invalid_grant');
+});
+
+/*
+ | GitHub
+ */
+
+test('github: a URL de autorização usa PKCE, escopo mínimo e bloqueia cadastro no GitHub', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('github');
+
+    $r = social26IniciarProvedor($this, $c['base'], 'github');
+
+    expect($r['url'])->toStartWith('https://github.com/login/oauth/authorize?');
+    expect($r['query']['client_id'])->toBe('github-client-id');
+    expect($r['query']['redirect_uri'])->toBe('http://localhost:3000/api/auth/admin/social/github/callback');
+    expect($r['query']['scope'])->toBe('read:user user:email');
+    expect($r['query']['allow_signup'])->toBe('false');
+    expect($r['query']['code_challenge_method'])->toBe('S256');
+    expect(strlen($r['query']['code_challenge']))->toBe(43);
+});
+
+test('github: o e-mail primário verificado de usuário cadastrado entra, vinculando pelo ID numérico', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('github');
+    $usuario = social26Usuario($c['grupo'], 'pessoa@empresa.com');
+
+    social26FakeGitHub([
+        ['email' => 'secundario@outro.com', 'primary' => false, 'verified' => true],
+        ['email' => 'Pessoa@Empresa.com', 'primary' => true, 'verified' => true],
+    ]);
+
+    social26CallbackProvedor($this, $c['base'], 'github', social26IniciarProvedor($this, $c['base'], 'github')['state'])->assertOk();
+
+    $vinculo = UsuarioIdentidadeSocial::where('provedor', 'github')->first();
+    expect($vinculo->usuario_id)->toBe($usuario->id);
+    expect($vinculo->provedor_usuario_id)->toBe('4242');
+});
+
+test('github: sem e-mail primário, usa um e-mail verificado; e-mail NÃO verificado não conta', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('github');
+    social26Usuario($c['grupo'], 'pessoa@empresa.com');
+
+    social26FakeGitHub([['email' => 'pessoa@empresa.com', 'primary' => true, 'verified' => false]]);
+    social26CallbackProvedor($this, $c['base'], 'github', social26IniciarProvedor($this, $c['base'], 'github')['state'])->assertStatus(401);
+
+    social26FakeGitHub([['email' => 'pessoa@empresa.com', 'primary' => false, 'verified' => true]]);
+    social26CallbackProvedor($this, $c['base'], 'github', social26IniciarProvedor($this, $c['base'], 'github')['state'])->assertOk();
+});
+
+test('github: sem nenhum e-mail verificado (ou /user/emails negado) o login por e-mail é recusado', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('github');
+    social26Usuario($c['grupo'], 'pessoa@empresa.com');
+
+    social26FakeGitHub([]);
+    social26CallbackProvedor($this, $c['base'], 'github', social26IniciarProvedor($this, $c['base'], 'github')['state'])->assertStatus(401);
+
+    Http::swap(new \Illuminate\Http\Client\Factory());
+    Http::fake([
+        'github.com/login/oauth/access_token' => Http::response(['access_token' => 'gho_token']),
+        'https://api.github.com/user' => Http::response(['id' => 4242, 'login' => 'pessoa-dev']),
+        'https://api.github.com/user/emails' => Http::response(['message' => 'Not Found'], 404),
+    ]);
+    social26CallbackProvedor($this, $c['base'], 'github', social26IniciarProvedor($this, $c['base'], 'github')['state'])->assertStatus(401);
+
+    expect(UsuarioIdentidadeSocial::count())->toBe(0);
+});
+
+test('github: o vínculo pelo perfil funciona com e-mail privado e o login depois entra pelo ID', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('github');
+    $usuario = social26Usuario($c['grupo'], 'pessoa@empresa.com');
+    $token = social26Token($this, $c['base'], $usuario->email);
+
+    social26FakeGitHub([]);
+
+    $url = social26Autenticado($this, $token)
+        ->postJson("{$c['base']}/perfil/login-social/github/vincular/iniciar", ['senha' => 'Senha123@', 'binding' => SOCIAL26_BINDING])
+        ->assertOk()->json('data.url');
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+
+    social26Autenticado($this, $token)
+        ->postJson("{$c['base']}/perfil/login-social/github/vincular/callback", ['codigo' => 'c', 'state' => $q['state'], 'binding' => SOCIAL26_BINDING])
+        ->assertOk()
+        ->assertJsonPath('data.email', '4242+pessoa-dev@users.noreply.github.com');
+
+    social26CallbackProvedor($this, $c['base'], 'github', social26IniciarProvedor($this, $c['base'], 'github')['state'])
+        ->assertOk();
+});
+
+test('github: resposta 200 com erro no corpo (code recusado) é tratada como falha', function () {
+    $c = social26Cenario(EntidadeTipo::ADMIN->value);
+    social26ConfigurarProvedor('github');
+    social26Usuario($c['grupo'], 'pessoa@empresa.com');
+
+    social26FakeGitHub([], token: ['error' => 'bad_verification_code', 'error_description' => 'The code passed is incorrect or expired.']);
+
+    $resposta = social26CallbackProvedor($this, $c['base'], 'github', social26IniciarProvedor($this, $c['base'], 'github')['state'])
+        ->assertStatus(422);
+
+    expect($resposta->getContent())->not->toContain('bad_verification_code');
+});
+
+test('github: o login do GitHub não serve para a área errada (Private x Admin)', function () {
+    $admin = social26Cenario(EntidadeTipo::ADMIN->value);
+    $private = social26Cenario(EntidadeTipo::PRIVATE->value);
+    social26ConfigurarProvedor('github');
+    social26Usuario($admin['grupo'], 'admin@empresa.com');
+
+    social26FakeGitHub([['email' => 'admin@empresa.com', 'primary' => true, 'verified' => true]]);
+
+    social26CallbackProvedor($this, $private['base'], 'github', social26IniciarProvedor($this, $private['base'], 'github')['state'])
+        ->assertStatus(401);
 });

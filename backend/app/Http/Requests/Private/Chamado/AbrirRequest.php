@@ -47,7 +47,7 @@ class AbrirRequest extends FormRequest
             'anexos.*.conteudo' => [
                 'required_with:anexos',
                 'string',
-                // Teto do TEXTO base64 antes de decodificar (SEC-008 / F-12)
+                // Teto do TEXTO base64 antes de decodificar
                 'max:'.LimiteBase64::maxCaracteres(config('api.chamados.anexo_tamanho_maximo_kb') * 1024),
             ],
         ];

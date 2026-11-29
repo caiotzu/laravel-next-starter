@@ -48,9 +48,8 @@ interface Props {
 
 /**
  * Mesma estrutura visual do MensagemFormCreate (Card > form > CardContent >
- * CardFooter) — a tela de cadastro de Release passou de modal para uma
- * página própria seguindo esse mesmo padrão, para ter espaço adequado ao
- * editor de texto rico.
+ * CardFooter) — o cadastro de Release é uma página própria seguindo esse
+ * mesmo padrão, para ter espaço adequado ao editor de texto rico.
  */
 export function ReleaseForm({
   defaultValues,

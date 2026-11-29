@@ -7,7 +7,7 @@ namespace App\Enums;
  *
  * Reaproveita o MESMO conceito já usado em MensagemDirecionamentoTipo, mas
  * restrito apenas aos dois tipos que fazem sentido para Banner — nada de
- * usuário/grupo_empresa/permissão aqui (ver item 6 do pedido).
+ * usuário/grupo_empresa/permissão aqui.
  */
 enum BannerDirecionamentoTipo: string
 {

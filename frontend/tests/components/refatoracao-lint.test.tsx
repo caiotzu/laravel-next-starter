@@ -1,5 +1,5 @@
 /**
- * Trava o comportamento de trechos refatorados na FRONT-003 (useWatch, useSyncExternalStore,
+ * Trava o comportamento de trechos que usam padrões do React (useWatch, useSyncExternalStore,
  * ajuste de estado durante a renderização), para provar que nada mudou para o usuário.
  */
 import type { ReactNode } from "react";

@@ -26,7 +26,7 @@ interface Props {
  * existente no projeto, sem nenhuma dependência de carousel nova.
  *
  * A hierarquia CAMPANHA → IMAGENS é representada com dois controles
- * visualmente distintos, nunca misturados (ver item 10 do pedido):
+ * visualmente distintos, nunca misturados:
  *  - as ABAS no topo trocam de CAMPANHA (só aparecem quando há mais de
  *    uma) e mostram quantas campanhas existem;
  *  - as setas sobre a imagem e os pontinhos abaixo dela trocam de IMAGEM
@@ -72,8 +72,6 @@ export function BannerCarouselModal({ banners, open, onClose }: Props) {
         className="gap-0 overflow-hidden p-0 sm:max-w-3xl lg:max-w-4xl xl:max-w-5xl sm:rounded-2xl border-none shadow-2xl"
       >
         <DialogTitle className="sr-only">{banner.titulo}</DialogTitle>
-
-        {/* Fechar */}
         <button
           type="button"
           onClick={onClose}
@@ -138,8 +136,8 @@ export function BannerCarouselModal({ banners, open, onClose }: Props) {
           />
 
           {/* Imagem real: `object-contain` respeita a proporção original
-              enviada pelo usuário — nunca corta nem estica (ver item 3
-              do pedido), qualquer que seja a proporção da imagem. */}
+              enviada pelo usuário — nunca corta nem estica,
+              qualquer que seja a proporção da imagem. */}
           <Image
             key={imagem.id}
             src={imagem.url}
@@ -193,8 +191,6 @@ export function BannerCarouselModal({ banners, open, onClose }: Props) {
             </>
           )}
         </div>
-
-        {/* Conteúdo da campanha */}
         <div className="space-y-3 p-5 sm:p-6">
           <h2 className="text-xl font-semibold tracking-tight">{banner.titulo}</h2>
 
@@ -205,9 +201,8 @@ export function BannerCarouselModal({ banners, open, onClose }: Props) {
           {banner.links.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-2">
               {/* Mesmo `variant` para todos os botões, independentemente
-                  da posição/quantidade — antes o primeiro usava "default"
-                  e os demais "outline", dando estilos diferentes para
-                  botões do mesmo banner (ver item 5 do pedido). */}
+                  da posição/quantidade: botões do mesmo banner não
+                  podem ter estilos diferentes. */}
               {banner.links.map((link) => (
                 <Button key={link.id} asChild variant="default">
                   <a href={link.url} target="_blank" rel="noreferrer">

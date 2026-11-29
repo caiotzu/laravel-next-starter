@@ -1,7 +1,6 @@
 /**
  * AcessoSuporteFormConceder (Private): o cliente escolhe um administrador e a duração e confirma.
- * O envio lê os valores completos com `getValues()` e o resumo da confirmação usa `useWatch`
- * (ambos introduzidos na FRONT-003).
+ * O envio lê os valores completos com `getValues()` e o resumo da confirmação usa `useWatch`.
  */
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

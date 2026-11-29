@@ -1,7 +1,7 @@
 /**
  * AuditoriasFilters: os itens selecionados nos campos "Registro" e "Usuário" são sincronizados
  * com os filtros (ex.: vindos da URL) assim que a lista correspondente chega. Essa sincronização
- * foi refatorada na FRONT-003 (de useEffect para ajuste durante a renderização).
+ * é feita durante a renderização (sem useEffect).
  */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

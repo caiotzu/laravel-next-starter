@@ -1,8 +1,7 @@
 /**
- * Content-Security-Policy completa, com NONCE por requisição (SEC-008 / F-09).
+ * Content-Security-Policy completa, com NONCE por requisição.
  *
- * Antes só havia `frame-ancestors`/`base-uri`/`form-action`/`object-src`. Agora também `script-src`:
- * só executa script que o servidor marcou com o nonce da requisição (ou que um script assim
+ * Inclui `script-src`: só executa script que o servidor marcou com o nonce da requisição (ou que um script assim
  * carregou, `strict-dynamic`). Um `<script>` ou `onerror=` injetado por XSS não tem o nonce e é
  * bloqueado pelo navegador, o que limita o estrago de uma falha de sanitização.
  *
@@ -102,9 +101,9 @@ export function rotaRecebeCspComNonce(pathname: string): boolean {
 /**
  * Cabeçalhos das respostas de `/storage/*` (avatares, imagens de banner enviados por usuários).
  *
- * Aplicados por `app/storage/[...caminho]/route.ts`. Antes `/storage` era um rewrite no
- * `next.config.ts`, e o `headers()` do Next NÃO se aplica a rewrites para outro servidor
- * (verificado: a resposta saía sem nenhum cabeçalho de segurança). `sandbox` torna inerte qualquer conteúdo ativo que
+ * Aplicados por `app/storage/[...caminho]/route.ts`, e não por um rewrite no `next.config.ts`:
+ * o `headers()` do Next NÃO se aplica a rewrites para outro servidor (a resposta sairia sem
+ * nenhum cabeçalho de segurança). `sandbox` torna inerte qualquer conteúdo ativo que
  * chegue a ser aberto direto no navegador (ex.: um SVG com script) e `nosniff` impede o
  * navegador de "adivinhar" um tipo executável.
  */

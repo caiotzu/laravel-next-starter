@@ -76,7 +76,6 @@ export async function POST(req: Request): Promise<NextResponse> {
 
     if (!token) return respostaSessaoExpirada();
 
-    // Headers originais do cliente
     const userAgent =
       req.headers.get("user-agent") || "";
 
@@ -123,7 +122,6 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    // Repassa erros exatamente como vieram
     if (backendResponse.status >= 400) {
       return NextResponse.json(
         backendResponse.data,
@@ -133,7 +131,6 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    // Repassa resposta original do backend
     return NextResponse.json({
       status: backendResponse.status,
       data: backendResponse.data,

@@ -104,7 +104,7 @@ export function LoginSocialSection() {
           </p>
         </CardHeader>
 
-        <CardContent className="space-y-3">
+        <CardContent className="@container space-y-3">
           {isLoading && (
             <>
               <Skeleton className="h-16 w-full rounded-xl" />
@@ -121,13 +121,15 @@ export function LoginSocialSection() {
           {provedores.map((provedor) => (
             <div
               key={provedor.chave}
-              className="flex items-center justify-between gap-3 border rounded-xl p-3"
+              className="flex flex-col gap-3 border rounded-xl p-3 @md:flex-row @md:items-center @md:justify-between"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <IconeProvedorSocial chave={provedor.chave} />
+              <div className="flex items-start gap-3 min-w-0">
+                <span className="mt-0.5 shrink-0">
+                  <IconeProvedorSocial chave={provedor.chave} />
+                </span>
 
                 <div className="space-y-1 min-w-0">
-                  <p className="text-sm font-medium flex items-center gap-2">
+                  <p className="text-sm font-medium flex flex-wrap items-center gap-2">
                     {provedor.nome}
                     {provedor.vinculado ? (
                       <Badge className="bg-emerald-100 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400">
@@ -155,6 +157,7 @@ export function LoginSocialSection() {
                 <Button
                   size="sm"
                   variant="destructive"
+                  className="w-full @md:w-auto"
                   onClick={() => setParaDesvincular(provedor)}
                   disabled={desvincularMutation.isPending}
                 >
@@ -162,7 +165,12 @@ export function LoginSocialSection() {
                   Desvincular
                 </Button>
               ) : (
-                <Button size="sm" onClick={() => setParaVincular(provedor)} disabled={!provedor.disponivel}>
+                <Button
+                  size="sm"
+                  className="w-full @md:w-auto"
+                  onClick={() => setParaVincular(provedor)}
+                  disabled={!provedor.disponivel}
+                >
                   <Link2 size={14} />
                   Vincular
                 </Button>

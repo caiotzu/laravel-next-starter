@@ -46,32 +46,12 @@ use App\Http\Resources\Admin\Auth\PrimeiroAcessoValidarResource;
 use App\Exceptions\BusinessException;
 
 use App\Enums\EntidadeTipo;
+use App\Enums\LimiteAutenticacao;
 
 use OpenApi\Attributes as OA;
 
 class AuthController extends Controller
 {
-    /**
-     * Limites do 2FA (SEC-012). Antes havia UM contador por IP (9 falhas): num escritório, onde
-     * todos saem pelo mesmo IP público, as falhas de um colega bloqueavam o 2FA dos outros e o
-     * sucesso de qualquer um zerava o contador de todos.
-     *
-     * - por USUÁRIO: protege a conta de adivinhação de códigos, de qualquer IP (inclusive de um
-     *   atacante que distribua as tentativas por vários IPs). Só zera quando o PRÓPRIO usuário
-     *   acerta o código;
-     * - por IP: apenas teto GENEROSO contra inundação (o IP não prova quem é o usuário). Nunca
-     *   é zerado por um sucesso: só expira.
-     */
-    private const LIMITE_2FA_POR_USUARIO = 9;
-
-    private const LIMITE_2FA_POR_IP = 60;
-
-    /**
-     * Falhas de login por IP em 5 minutos (qualquer e-mail). Contra "password spraying" (uma senha
-     * comum em muitas contas a partir do mesmo IP), que o limite por IP + e-mail não pega. Conta só
-     * FALHAS e nunca é zerado por um acerto: um escritório inteiro entrando não gasta esta cota.
-     */
-    private const LIMITE_LOGIN_FALHAS_POR_IP = 60;
     public function __construct(
         protected UsuarioService $usuarioService,
         protected UsuarioSessaoService $usuarioSessaoService,
@@ -110,13 +90,13 @@ class AuthController extends Controller
         $chaveIp = 'login:ip:'.$request->ip();
 
         try {
-            if (RateLimiter::tooManyAttempts($chaveIp, self::LIMITE_LOGIN_FALHAS_POR_IP)) {
+            if (RateLimiter::tooManyAttempts($chaveIp, LimiteAutenticacao::LOGIN_FALHAS_POR_IP->limite())) {
                 throw new BusinessException(
                     'Muitas tentativas de login. Tente novamente em alguns minutos.'
                 );
             }
 
-            if (RateLimiter::tooManyAttempts($keyRateLimiter, 5)) {
+            if (RateLimiter::tooManyAttempts($keyRateLimiter, LimiteAutenticacao::LOGIN_FALHAS_POR_IP_E_EMAIL->limite())) {
                 throw new BusinessException(
                     'Muitas tentativas de login. Tente novamente em alguns minutos.'
                 );
@@ -145,8 +125,8 @@ class AuthController extends Controller
             return $this->finalizarLogin($usuario, $request);
 
         } catch (BusinessException $e) {
-            RateLimiter::hit($keyRateLimiter, 300);
-            RateLimiter::hit($chaveIp, 300);
+            RateLimiter::hit($keyRateLimiter, LimiteAutenticacao::JANELA_SEGUNDOS);
+            RateLimiter::hit($chaveIp, LimiteAutenticacao::JANELA_SEGUNDOS);
 
             return response()->json([
                 'errors' => ['business' => [$e->getMessage()]]
@@ -157,7 +137,7 @@ class AuthController extends Controller
     #[OA\Post(
         path: '/admin/2fa/verificar',
         summary: 'Admin — Confirmar código 2FA do login',
-        description: 'Segunda etapa do login quando o usuário tem 2FA habilitado: confirma o código do Google Authenticator usando o temp_token retornado por /admin/login. Sujeito a rate limit: 9 falhas por usuário e teto de 60 falhas por IP, a cada 5 minutos.',
+        description: 'Segunda etapa do login quando o usuário tem 2FA habilitado: confirma o código do Google Authenticator usando o temp_token retornado por /admin/login. Sujeito a rate limit: '.LimiteAutenticacao::DOIS_FATORES_POR_USUARIO_LIMITE.' falhas por usuário e teto de '.LimiteAutenticacao::DOIS_FATORES_POR_IP_LIMITE.' falhas por IP, a cada '.LimiteAutenticacao::JANELA_MINUTOS.' minutos.',
         security: [],
         tags: ['Admin'],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/Verificar2faRequestBody')),
@@ -180,7 +160,7 @@ class AuthController extends Controller
         $chaveUsuario = null;
 
         try {
-            if (RateLimiter::tooManyAttempts($chaveIp, self::LIMITE_2FA_POR_IP)) {
+            if (RateLimiter::tooManyAttempts($chaveIp, LimiteAutenticacao::DOIS_FATORES_POR_IP->limite())) {
                 throw new BusinessException(
                     'Muitas tentativas de login. Tente novamente em alguns minutos.'
                 );
@@ -192,7 +172,7 @@ class AuthController extends Controller
 
             $chaveUsuario = '2fa:usuario:'.$userId;
 
-            if (RateLimiter::tooManyAttempts($chaveUsuario, self::LIMITE_2FA_POR_USUARIO)) {
+            if (RateLimiter::tooManyAttempts($chaveUsuario, LimiteAutenticacao::DOIS_FATORES_POR_USUARIO->limite())) {
                 throw new BusinessException(
                     'Muitas tentativas de login. Tente novamente em alguns minutos.'
                 );
@@ -226,10 +206,10 @@ class AuthController extends Controller
             return $this->finalizarLogin($usuario, $request);
 
         } catch (BusinessException $e) {
-            RateLimiter::hit($chaveIp, 300);
+            RateLimiter::hit($chaveIp, LimiteAutenticacao::JANELA_SEGUNDOS);
 
             if ($chaveUsuario !== null) {
-                RateLimiter::hit($chaveUsuario, 300);
+                RateLimiter::hit($chaveUsuario, LimiteAutenticacao::JANELA_SEGUNDOS);
             }
 
             return response()->json([
@@ -249,7 +229,7 @@ class AuthController extends Controller
 
         Cache::add($chave, 0, now()->addMinutes(5));
 
-        if ((int) Cache::increment($chave) >= 5) {
+        if ((int) Cache::increment($chave) >= LimiteAutenticacao::DOIS_FATORES_POR_TOKEN->limite()) {
             Cache::forget("2fa_login:{$tempToken}");
             Cache::forget($chave);
         }

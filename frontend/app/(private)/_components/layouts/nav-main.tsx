@@ -46,10 +46,9 @@ export function NavMain({ items }: { items: Item[] }) {
   const [openMenus, setOpenMenus] = React.useState<string[]>([])
 
   /**
-   * Mesma correção do Admin (ver app/admin/_components/layouts/nav-main.tsx)
-   * — entre todas as URLs de submenu, escolhe a correspondência mais
-   * específica (mais longa) para o pathname atual, em vez de marcar
-   * qualquer prefixo como ativo isoladamente.
+   * Entre todas as URLs de submenu, escolhe a correspondência mais específica
+   * (mais longa) para o pathname atual, em vez de marcar qualquer prefixo como
+   * ativo isoladamente.
    */
   const activeUrl = React.useMemo(() => {
     const urls = items.flatMap((item) => item.items?.map((s) => s.url) ?? [])
@@ -67,7 +66,7 @@ export function NavMain({ items }: { items: Item[] }) {
 
   // Abre automaticamente o menu que contém a rota ativa. Feito durante a
   // renderização, só quando `pathname` ou `items` mudam (o menu continua aberto
-  // depois, como antes), no lugar de um useEffect com setState.
+  // depois), no lugar de um useEffect com setState.
   const [ultimaRota, setUltimaRota] = React.useState<{
     pathname: string
     items: typeof items
@@ -104,14 +103,12 @@ export function NavMain({ items }: { items: Item[] }) {
       <SidebarMenu>
         {items.map((item) => {
 
-          // Filtra filhos por permissão
           const visibleSubItems =
             item.items?.filter((subItem) => {
               if (!subItem.permission) return true
               return can(subItem.permission)
             }) ?? []
 
-          // Se não houver filhos visíveis, não renderiza o menu pai
           if (visibleSubItems.length === 0) return null
 
           const isOpen = openMenus.includes(item.title)
@@ -124,8 +121,6 @@ export function NavMain({ items }: { items: Item[] }) {
               className="group/collapsible"
             >
               <SidebarMenuItem>
-
-                {/* MENU PAI */}
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton tooltip={item.title}>
                     {item.icon && <item.icon />}
@@ -133,8 +128,6 @@ export function NavMain({ items }: { items: Item[] }) {
                     <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
                   </SidebarMenuButton>
                 </CollapsibleTrigger>
-
-                {/* SUBMENUS */}
                 <CollapsibleContent>
                   <SidebarMenuSub>
                     {visibleSubItems.map((subItem) => {

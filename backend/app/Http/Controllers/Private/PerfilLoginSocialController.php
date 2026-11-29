@@ -93,7 +93,7 @@ class PerfilLoginSocialController extends Controller
     #[OA\Post(
         path: '/perfil/login-social/{provedor}/vincular/callback',
         summary: 'Private — Concluir vínculo de conta social',
-        description: 'Valida state/binding (do usuário autenticado), troca o code pela identidade do provedor e a associa ao usuário. Exige e-mail verificado no provedor; uma conta do provedor só pode pertencer a um usuário.',
+        description: 'Valida state/binding (do usuário autenticado), troca o code pela identidade do provedor e a associa ao usuário. O e-mail da conta social não precisa ser o do cadastro nem estar verificado; uma conta do provedor só pode pertencer a um usuário.',
         security: [['bearerAuth' => []]],
         tags: ['Private'],
         parameters: [

@@ -69,7 +69,7 @@ interface Props {
 export function BannersTable({ data: banners }: Props) {
   const queryClient = useQueryClient();
 
-  // Ver item 4 do pedido: Preview a partir dos dados já salvos deste
+  // Preview a partir dos dados já salvos deste
   // banner — mesmo componente compartilhado usado no cadastro/edição
   // (ver BannerForm.tsx).
   const [bannerEmPreview, setBannerEmPreview] = useState<Banner | null>(null);

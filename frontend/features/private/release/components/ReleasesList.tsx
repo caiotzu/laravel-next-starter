@@ -57,7 +57,6 @@ export function ReleasesList({ releases, hrefBase }: Props) {
               href={`${hrefBase}/${release.id}`}
               className="group relative flex min-h-[104px] items-center gap-4 px-6 py-5 transition-colors hover:bg-accent/40"
             >
-              {/* Barra de destaque no hover */}
               <span
                 aria-hidden
                 className={`pointer-events-none absolute inset-y-0 left-0 w-[3px] origin-left scale-y-0 opacity-0 transition-all duration-200 ease-out group-hover:scale-y-100 group-hover:opacity-100 ${getReleaseTipoBadge(
@@ -65,8 +64,6 @@ export function ReleasesList({ releases, hrefBase }: Props) {
                 )}`}
                 style={{ backgroundColor: "currentColor" }}
               />
-
-              {/* Ícone */}
               <div
                 className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${getReleaseTipoBadge(
                   release.tipo
@@ -74,10 +71,7 @@ export function ReleasesList({ releases, hrefBase }: Props) {
               >
                 <Icon className="size-4" strokeWidth={2.5} />
               </div>
-
-              {/* Conteúdo */}
               <div className="min-w-0 flex-1">
-                {/* Metadados */}
                 <div className="mb-1 flex items-center gap-2">
                   <Badge
                     className={`font-normal ${getReleaseTipoBadge(
@@ -91,19 +85,13 @@ export function ReleasesList({ releases, hrefBase }: Props) {
                     v{release.versao}
                   </Badge>
                 </div>
-
-                {/* Título */}
                 <p className="truncate font-semibold leading-snug tracking-tight">
                   {release.titulo}
                 </p>
-
-                {/* Resumo */}
                 <p className="mt-1 line-clamp-2 max-w-3xl text-sm text-muted-foreground">
                   {textoPreview(release.conteudo)}
                 </p>
               </div>
-
-              {/* Data e navegação */}
               <div className="flex shrink-0 items-center gap-3">
                 <span className="whitespace-nowrap text-xs text-muted-foreground">
                   {formatDate(release.publicadoEm, false)}

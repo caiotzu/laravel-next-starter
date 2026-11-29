@@ -94,7 +94,7 @@ export function BannerForm({
     await onSubmit(data, setError);
   }
 
-  // Ver itens 2 e 3 do pedido: o Preview usa os dados ATUAIS do
+  // O Preview usa os dados ATUAIS do
   // formulário (título/conteúdo lidos agora via getValues — não o que
   // veio salvo no banco), mais as imagens/links que já vivem no
   // componente pai (BannerFormCreate/Edit). Funciona mesmo sem o banner
@@ -136,8 +136,6 @@ export function BannerForm({
               className="mb-2"
             />
           )}
-
-          {/* Informações */}
           <div className="space-y-4">
             <h3 className="text-sm font-semibold text-muted-foreground">Informações</h3>
 
@@ -250,16 +248,12 @@ export function BannerForm({
               )}
             </div>
           </div>
-
-          {/* Imagens */}
           <div className="space-y-4">
             <h3 className="text-sm font-semibold text-muted-foreground">
               Imagens <span className="text-red-600">*</span>
             </h3>
             <BannerImagensUploader value={imagens} onChange={onImagensChange} disabled={isLoading} />
           </div>
-
-          {/* Links */}
           <div className="space-y-4">
             <h3 className="text-sm font-semibold text-muted-foreground">Links</h3>
             <BannerLinksField

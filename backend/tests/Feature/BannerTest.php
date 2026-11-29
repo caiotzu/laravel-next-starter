@@ -539,9 +539,8 @@ test('consulta de disponibilidade retorna somente banners elegíveis, mesmo have
 });
 
 // ---------------------------------------------------------------------
-// Admin — consulta de disponibilidade (item 8 do pedido: banner não
-// aparecia para o Admin mesmo quando direcionado ao público admin, pois
-// não existia endpoint equivalente ao `/banners/disponiveis` do Private)
+// Admin — consulta de disponibilidade (equivalente ao `/banners/disponiveis`
+// do Private: o banner direcionado ao público admin precisa aparecer para o Admin)
 // ---------------------------------------------------------------------
 
 test('admin vê um banner direcionado à sua própria entidade', function () {

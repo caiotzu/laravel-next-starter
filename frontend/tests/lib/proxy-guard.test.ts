@@ -74,7 +74,7 @@ describe("resolverUrlBackend — endpoints de autenticação (o JWT não pode vo
   });
 });
 
-describe("resolverUrlBackend — ponto e vírgula no caminho (F-13a)", () => {
+describe("resolverUrlBackend — ponto e vírgula no caminho", () => {
   it.each(["/..;/admin/usuarios", "/admin;x=1/usuarios", "/admin/usuarios;jsessionid=1", "/admin/%3Busuarios", "/admin/%3busuarios"])("recusa %s", (caminho) => {
     expect(resolverUrlBackend(caminho)).toBeNull();
   });

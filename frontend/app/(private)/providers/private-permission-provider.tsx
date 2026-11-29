@@ -22,14 +22,13 @@ const PermissionContext = createContext<PermissionContextType>({
 /**
  * O layout de (private) é compartilhado por TODAS as rotas do grupo,
  * inclusive as públicas (`/`, `/esqueceu-senha`, `/primeiro-acesso`,
- * `/redefinir-senha`) — que não exigem sessão Private. Antes desta
- * checagem, este provider chamava `/me` incondicionalmente em toda rota;
- * numa rota pública, sem cookie válido, isso sempre voltava 401 e o
- * proxyPrivateRequest redirecionava para "/", derrubando o usuário de
+ * `/redefinir-senha`) — que não exigem sessão Private. Chamar `/me` nelas
+ * sempre voltaria 401 (sem cookie válido) e o proxyPrivateRequest
+ * redirecionaria para "/", derrubando o usuário de
  * `/primeiro-acesso?token=...` de volta para o login antes mesmo dele
- * conseguir definir a senha.
+ * conseguir definir a senha. Por isso só chama `/me` quando a rota exige sessão.
  *
- * Reaproveita a mesma lista de rotas do proxy.ts (routes/routes.ts; antigo middleware.ts)
+ * Reaproveita a mesma lista de rotas do proxy.ts (routes/routes.ts)
  * para decidir se a rota atual realmente exige permissões — sem duplicar
  * essa regra em um segundo lugar.
  */
