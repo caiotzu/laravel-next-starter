@@ -2,7 +2,7 @@
  * Aba "Login social" do perfil (Admin e Private): listar, vincular (com confirmação de senha),
  * desvincular (com confirmação) e abertura da aba/aviso a partir do retorno do BFF.
  */
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -111,8 +111,11 @@ describe.each([
     await userEvent.type(screen.getByPlaceholderText("Digite sua senha"), "errada");
     await userEvent.click(screen.getByRole("button", { name: /Continuar com Google/ }));
 
-    (iniciar.mutate.mock.calls[0][1] as Opcoes).onError?.({
-      response: { data: { errors: { business: ["A senha está incorreta."] } } },
+    // O callback atualiza o estado do componente: precisa rodar dentro do act (como o React Query faria).
+    await act(async () => {
+      (iniciar.mutate.mock.calls[0][1] as Opcoes).onError?.({
+        response: { data: { errors: { business: ["A senha está incorreta."] } } },
+      });
     });
 
     expect(await screen.findByText("A senha está incorreta.")).toBeInTheDocument();
