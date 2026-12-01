@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { marcarNovoLoginSocial, existeBannerPendente } from "@/lib/banner/banner-sessao-storage";
+import { interpretarResultadoVinculo, mensagemErroSocial } from "@/lib/social/mensagens";
 import {
   caminhoBackendSocial,
   codigoErroPorStatus,
-  mensagemErroSocial,
   nomeCookieSocial,
   urlAutorizacaoValida,
 } from "@/lib/social/social";
@@ -85,9 +85,7 @@ describe("marcarNovoLoginSocial", () => {
 });
 
 describe("vínculo (perfil)", () => {
-  it("interpreta só resultados conhecidos de ?vinculo=", async () => {
-    const { interpretarResultadoVinculo } = await import("@/lib/social/social");
-
+  it("interpreta só resultados conhecidos de ?vinculo=", () => {
     expect(interpretarResultadoVinculo("ok")).toEqual({ tipo: "sucesso", mensagem: "Conta vinculada com sucesso!" });
     expect(interpretarResultadoVinculo("invalido")?.tipo).toBe("erro");
     expect(interpretarResultadoVinculo("cancelado")?.tipo).toBe("erro");

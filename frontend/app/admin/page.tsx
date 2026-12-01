@@ -22,8 +22,9 @@ import {
 } from "@/components/ui/input-otp"
 
 import { marcarNovoLogin } from "@/lib/banner/banner-sessao-storage"
-import { mensagemErroSocial } from "@/lib/social/social"
+import { mensagemErroSocial } from "@/lib/social/mensagens"
 import { type LoginData } from "@/lib/validations/auth/login-schema"
+
 
 type BackendErrorResponse = {
   errors?: Record<string, string[]>

@@ -9,7 +9,7 @@ use App\Enums\UsuarioStatus;
 
 /**
  * Descobre todos os enums de app/Enums para validar o contrato comum
- * (valores únicos, from/tryFrom coerentes e label() preenchido).
+ * (valores únicos e from/tryFrom coerentes nos enums com valor associado; label() preenchido).
  */
 function todosOsEnums(): array
 {
@@ -29,6 +29,13 @@ function todosOsEnums(): array
 dataset('enums', todosOsEnums());
 
 it('possui valores únicos e from/tryFrom coerentes', function (string $classe) {
+    // Enum sem valor associado (ex.: LimiteAutenticacao) não tem value/from/tryFrom: só os cases.
+    if (! (new ReflectionEnum($classe))->isBacked()) {
+        expect($classe::cases())->not->toBeEmpty();
+
+        return;
+    }
+
     $valores = array_map(fn ($case) => $case->value, $classe::cases());
 
     expect($valores)->not->toBeEmpty();

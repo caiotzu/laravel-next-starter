@@ -1,9 +1,12 @@
 import { randomBytes } from "node:crypto";
 
 import type { ContextoSessao } from "@/lib/session/tipos";
+import { PREFIXO_ERRO, type CodigoErroSocial, type ResultadoVinculo } from "@/lib/social/mensagens";
 
 /**
- * Login social (Google e futuros provedores) — peças puras do BFF.
+ * Login social (Google e futuros provedores) — peças do BFF, SÓ para o servidor: este módulo usa
+ * `node:crypto`, então um componente de navegador nunca deve importá-lo (o bundler incluiria um
+ * polyfill que usa `eval`, bloqueado pela CSP). O que a tela precisa fica em `./mensagens`.
  *
  * O fluxo inteiro é decidido pelo backend (state, PKCE, vínculo com o usuário). O BFF só:
  *  1. gera o `binding` (aleatório) e o guarda num cookie httpOnly de vida curta — é o que amarra
@@ -72,28 +75,6 @@ export function caminhoBackendSocial(contexto: ContextoSessao, resto: string): s
 const LOGIN: Record<ContextoSessao, string> = { admin: "/admin", private: "/" };
 const HOME: Record<ContextoSessao, string> = { admin: "/admin/home", private: "/home" };
 
-/** Códigos de erro que o BFF passa à tela de login (`?erro=`). Nunca texto vindo de fora. */
-export type CodigoErroSocial = "negado" | "expirado" | "cancelado" | "limite" | "indisponivel";
-
-const MENSAGENS: Record<CodigoErroSocial, string> = {
-  negado: "Não foi possível entrar com esta conta. Verifique se ela está autorizada a acessar a plataforma.",
-  expirado: "A tentativa de login expirou ou é inválida. Tente novamente.",
-  cancelado: "O login foi cancelado.",
-  limite: "Muitas tentativas de login. Tente novamente em alguns minutos.",
-  indisponivel: "O login social está indisponível no momento. Tente novamente em instantes.",
-};
-
-const PREFIXO_ERRO = "social_";
-
-/** Mensagem da tela de login para o parâmetro `?erro=`; `null` se não for um erro social conhecido. */
-export function mensagemErroSocial(valor: string | null): string | null {
-  if (!valor || !valor.startsWith(PREFIXO_ERRO)) return null;
-
-  const codigo = valor.slice(PREFIXO_ERRO.length) as CodigoErroSocial;
-
-  return Object.hasOwn(MENSAGENS, codigo) ? MENSAGENS[codigo] : null;
-}
-
 export function codigoErroPorStatus(status: number): CodigoErroSocial {
   if (status === 401) return "negado";
   if (status === 429) return "limite";
@@ -134,30 +115,6 @@ export function urlSegundoFator(req: Request, contexto: ContextoSessao, tempToke
 }
 
 const PERFIL: Record<ContextoSessao, string> = { admin: "/admin/perfil", private: "/perfil" };
-
-/** Resultado do vínculo que o BFF passa à aba (`?vinculo=`). Nunca texto vindo de fora. */
-export type ResultadoVinculo = "ok" | "cancelado" | "invalido" | "limite" | "indisponivel";
-
-const MENSAGENS_VINCULO: Record<Exclude<ResultadoVinculo, "ok">, string> = {
-  cancelado: "A vinculação foi cancelada.",
-  invalido:
-    "Não foi possível vincular a conta. Ela pode já estar vinculada a outro usuário, ter o e-mail não verificado ou a tentativa pode ter expirado. Tente novamente.",
-  limite: "Muitas tentativas. Tente novamente em alguns minutos.",
-  indisponivel: "O login social está indisponível no momento. Tente novamente em instantes.",
-};
-
-/** Interpreta `?vinculo=`; `null` se não for um resultado conhecido. */
-export function interpretarResultadoVinculo(
-  valor: string | null
-): { tipo: "sucesso" | "erro"; mensagem: string } | null {
-  if (valor === "ok") return { tipo: "sucesso", mensagem: "Conta vinculada com sucesso!" };
-
-  if (valor && Object.hasOwn(MENSAGENS_VINCULO, valor)) {
-    return { tipo: "erro", mensagem: MENSAGENS_VINCULO[valor as Exclude<ResultadoVinculo, "ok">] };
-  }
-
-  return null;
-}
 
 export function resultadoVinculoPorStatus(status: number): ResultadoVinculo {
   if (status === 429) return "limite";

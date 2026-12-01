@@ -95,22 +95,27 @@ Em todos, o host do retorno é o do **frontend** (`APP_URL_FRONTEND`) e há uma 
 
 ```
 AUTENTICACAO_SOCIAL_MICROSOFT_ATIVO="true"
-MICROSOFT_CLIENT_ID=<ID do aplicativo (cliente)>
-MICROSOFT_CLIENT_SECRET=<valor do segredo>
-MICROSOFT_TENANT="common"   # common | organizations | consumers | <ID do tenant>
+MICROSOFT_CLIENT_ID="cole-aqui-o-id-do-aplicativo-cliente"
+MICROSOFT_CLIENT_SECRET="cole-aqui-o-valor-do-segredo"
+MICROSOFT_TENANT="common"
 ```
+
+Valores sempre **entre aspas** e **sem comentário na mesma linha**: o `.env` não aceita espaços fora de aspas (um valor como `<ID do aplicativo>` impede o Laravel de ler o arquivo, e o `.env.example` é copiado para `.env` no CI). `MICROSOFT_TENANT` aceita `common`, `organizations`, `consumers` ou o ID de um tenant.
 
 Com `MICROSOFT_TENANT` igual ao ID de um tenant, só contas dele entram. O botão exibe "Microsoft".
 
 ### GitHub
 
 1. GitHub → *Settings* → *Developer settings* → **OAuth Apps** → *New OAuth App*.
-2. **Authorization callback URL:** o GitHub guarda **uma** URL por OAuth App, mas aceita um `redirect_uri` que seja um **subcaminho** dela. Cadastre a raiz comum às duas áreas e um único OAuth App atende Admin e Private:
-   - `https://SEU-FRONTEND/api/auth`
-   - (o backend envia `…/api/auth/admin/social/github/callback` e `…/api/auth/private/social/github/callback`)
-3. `backend/.env`: `AUTENTICACAO_SOCIAL_GITHUB_ATIVO="true"`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`.
+2. **Homepage URL:** só informativa (ex.: `https://SEU-FRONTEND`).
+3. **Redirect URIs** (até 10): cadastre **uma URL exata por área**, e o mesmo OAuth App atende Admin e Private:
+   - `https://SEU-FRONTEND/api/auth/admin/social/github/callback`
+   - `https://SEU-FRONTEND/api/auth/private/social/github/callback`
+   - (em desenvolvimento, as mesmas com `http://localhost:3000`)
+4. **Allow wildcard matching:** deixe **desmarcado** (enviaria tokens a subdomínios e caminhos extras). **Enable Device Flow** e **Expire user access tokens:** deixe desmarcados (o token só é usado uma vez, no login).
+5. Gere o **client secret** (o valor só aparece uma vez) e preencha `backend/.env`: `AUTENTICACAO_SOCIAL_GITHUB_ATIVO="true"`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`.
 
-Se o GitHub recusar com `redirect_uri_mismatch`, confira se a callback URL cadastrada é prefixo exato da URL enviada (mesmo host, porta e `https`).
+Se o GitHub recusar com `redirect_uri_mismatch`, compare o parâmetro `redirect_uri` da barra de endereço com as URLs cadastradas: precisam ser idênticas (mesmo host, porta e `https`; `localhost` não é `127.0.0.1`).
 
 ## Regras de identidade por provedor
 

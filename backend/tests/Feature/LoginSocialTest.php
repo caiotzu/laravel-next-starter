@@ -24,6 +24,22 @@ use App\Enums\EntidadeTipo;
 
 uses(RefreshDatabase::class);
 
+/**
+ * Isola o ambiente: as credenciais e os `…_ATIVO` do `.env` de quem roda os testes (ex.: quem já
+ * configurou Microsoft ou GitHub) não podem mudar o resultado. Cada teste liga só o que precisa.
+ */
+beforeEach(function () {
+    foreach (['google', 'microsoft', 'github'] as $provedor) {
+        config([
+            "api.autenticacao_social.provedores.{$provedor}.ativo" => false,
+            "services.{$provedor}.client_id" => null,
+            "services.{$provedor}.client_secret" => null,
+        ]);
+    }
+
+    config(['services.microsoft.tenant' => 'common']);
+});
+
 const SOCIAL26_BINDING = 'binding-aleatorio-do-navegador-0123456789abcdef';
 
 function social26Configurar(bool $ativo = true): void

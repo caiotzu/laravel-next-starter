@@ -10,11 +10,12 @@ import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { Usuario } from "@/domains/admin/perfil/usuario/types/usuario.model";
-import { interpretarResultadoVinculo } from "@/lib/social/social";
+import { interpretarResultadoVinculo } from "@/lib/social/mensagens";
 
 import { LoginSocialTabContent } from "./LoginSocialTabContent";
 import { PerfilTabContent } from "./PerfilTabContent";
 import { SegurancaTabContent } from "./SegurancaTabContent";
+
 
 interface Props {
   user: Usuario;
